@@ -534,6 +534,7 @@ public class LocalizationBundleZH extends LocalizationBundleBase {
         setValue(L.MSG_AGENT_FILE_CUT, "文件较长：仅显示前 %d 个字符（共 %d 个，…已截断），其余部分请下载查看。");
         setValue(L.MSG_AGENT_WORKSPACE_BUSY, "智能体正在工作。请先暂停它再修改其文件。");
         setValue(L.MSG_AGENT_UPLOAD_NOT_TEXT, "文件 %s 不是文本文件。智能体处理文本，因此只能上传文本文件（UTF-8）、图片（PNG、JPEG、GIF、WebP）和 zip 文件。");
+        setValue(L.MSG_LOGIN_NOT_ALLOWED, "此用户名无法使用：不能包含 / \\ : * ? \" < > |，不能以句点开头或结尾，也不能以 -deleted 结尾。");
 
         // --- HELP ---
         setValue(L.HELP_BACKUP_SCHEDULE, "分 时 日 月 星期 - 例如：\"0 3 * * *\" 每天 3:00，\"0 */6 * * *\" 每 6 小时，\"30 2 * * 1\" 每周一 2:30。也可使用 @daily、@weekly 和 @monthly。");
