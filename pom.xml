@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <!-- Extensions (OSGi bundles) for any application on llm-vaadin-commons: they use the platform only, never an application's
+       classes. Parent of every extension: it holds the version (the children inherit it; bump with
+       `mvn versions:set -DnewVersion=X -DgenerateBackupPoms=false` here) and the version of the platform they are built against.
+       The first version is 2.0.0: the extensions were 1.9.x inside Marginalia, and an installation that has the old JAR loads the
+       newest version of each symbolic name, so the new JAR must be the newer one. -->
+  <groupId>io.github.enerccio.llmc.extensions</groupId>
+  <artifactId>llm-vaadin-commons-extensions</artifactId>
+  <version>2.0.0</version>
+  <packaging>pom</packaging>
+  <name>llm-vaadin-commons-extensions</name>
+
+  <properties>
+    <llm-vaadin-commons.version>1.0.0</llm-vaadin-commons.version>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+  </properties>
+
+  <modules>
+    <module>anthropic</module>
+    <module>gemma4toolsfix</module>
+    <module>google-genai</module>
+    <module>grok</module>
+  </modules>
+
+  <dependencies>
+    <!-- The servlet API for every extension (provided: the server or the desktop launcher has it). The AspectJ compiler of an
+         extension needs the servlet types the Vaadin classes refer to (VaadinSession is an HttpSessionBindingListener). -->
+    <dependency>
+      <groupId>jakarta.servlet</groupId>
+      <artifactId>jakarta.servlet-api</artifactId>
+      <version>6.1.0</version>
+      <scope>provided</scope>
+    </dependency>
+  </dependencies>
+</project>

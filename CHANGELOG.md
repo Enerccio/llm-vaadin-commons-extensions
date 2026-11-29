@@ -1,0 +1,25 @@
+# Changelog
+
+All notable changes to these extensions are documented in this file. The format is based on
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the extensions follow
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [2.0.0] - 2026-11-29
+
+### Added
+
+- The extensions that need no application, moved out of Marginalia (where they were 1.9.1): `anthropic`, `google-genai`,
+  `grok` and `gemma4toolsfix`, built against llm-vaadin-commons 1.0.0 only. The history before this version is
+  Marginalia's.
+
+### Changed
+
+- Packages `com.github.enerccio.llmc.extensions.*` (were `com.github.enerccio.marginalia.extensions.*`), group
+  `io.github.enerccio.llmc.extensions`. The symbolic names and the extension ids of the providers are the same, so the
+  AIs and settings of an installation are kept and the new JARs replace the old ones.
+- The internal header Google Gen AI's client uses to find a running request is `X-Llmc-Request` (it is never sent).
+
+[Unreleased]: https://github.com/Enerccio/llm-vaadin-commons-extensions/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/Enerccio/llm-vaadin-commons-extensions/releases/tag/v2.0.0

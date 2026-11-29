@@ -1,0 +1,39 @@
+# LLM Vaadin Commons Extensions
+
+Extensions (OSGi bundles) for any application built on [llm-vaadin-commons](https://github.com/Enerccio/llm-vaadin-commons)
+([documentation](https://enerccio.github.io/llm-vaadin-commons/)). They use the platform only, never an application's
+classes, so one JAR works in every application on the same version of the platform.
+
+| Extension | What it does |
+|---|---|
+| [anthropic](anthropic/README.md) | Anthropic Claude as an inference provider (the Anthropic Java SDK, embedded). |
+| [google-genai](google-genai/README.md) | Google Gemini as an inference provider (the Google Gen AI SDK, embedded). |
+| [grok](grok/README.md) | xAI Grok as an inference provider (the xAI REST API, nothing embedded). |
+| [gemma4toolsfix](gemma4toolsfix/README.md) | Sends tool results to Gemma 4 models with the role their chat template understands. |
+
+## Installing
+
+Build the JARs (below) and install them in the application: Administration → Extensions → upload, the HTTP API
+(`PUT /api/v1/admin/extensions/<jar>`), or copy them into the `extensions` folder of the application's data folder and
+restart it. An extension replaces an installed one with the same symbolic name.
+
+The symbolic names are the folder names (`anthropic`, `google-genai`, `grok`, `gemma4toolsfix`) and the AIs of a provider
+keep their extension id, so an installation that had these extensions from Marginalia (1.9.x, packages
+`com.github.enerccio.marginalia.extensions.*`) keeps its AIs and settings: the 2.0.0 JARs are newer and replace the old ones.
+
+## Building
+
+JDK 25 and Maven 3.9, with llm-vaadin-commons installed in the local repository first:
+
+```sh
+git clone https://github.com/Enerccio/llm-vaadin-commons && mvn -f llm-vaadin-commons install -DskipTests
+mvn package                      # every extension, JARs in */target/*.jar
+mvn package -pl grok             # one
+```
+
+`llm-vaadin-commons.version` in `pom.xml` is the platform the extensions are built against; build them against the
+version the application runs.
+
+## License
+
+See [LICENSE](LICENSE).
