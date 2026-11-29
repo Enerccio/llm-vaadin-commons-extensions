@@ -11,14 +11,19 @@ All notable changes to these extensions are documented in this file. The format 
 ### Added
 
 - The extensions that need no application, moved out of Marginalia (where they were 1.9.1): `anthropic`, `google-genai`,
-  `grok` and `gemma4toolsfix`, built against llm-vaadin-commons 1.0.0 only. The history before this version is
-  Marginalia's.
+  `grok`, `gemma4toolsfix`, `name-generator`, `name-provider`, `place-provider` and `prompt-history`, built against
+  llm-vaadin-commons 1.0.0 only. The history before this version is Marginalia's.
+- `chinese-localization`: Simplified Chinese for the platform's texts (`L`) and the formats, split out of Marginalia's
+  `chineselocalization`, which keeps Marginalia's texts and prompts and needs this one for the language to be offered.
 
 ### Changed
 
 - Packages `com.github.enerccio.llmc.extensions.*` (were `com.github.enerccio.marginalia.extensions.*`), group
   `io.github.enerccio.llmc.extensions`. The symbolic names and the extension ids of the providers are the same, so the
   AIs and settings of an installation are kept and the new JARs replace the old ones.
+- `prompt-history` adds its settings panel through the platform's `UserExtensionContainer` and the button of an
+  agent's run through `InferenceScopeActions` (no decorators of application classes any more), and shows the requests in
+  the platform's `PromptViewerDialog`.
 - The internal header Google Gen AI's client uses to find a running request is `X-Llmc-Request` (it is never sent).
 
 [Unreleased]: https://github.com/Enerccio/llm-vaadin-commons-extensions/compare/v2.0.0...HEAD

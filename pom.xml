@@ -22,9 +22,14 @@
 
   <modules>
     <module>anthropic</module>
+    <module>chinese-localization</module>
     <module>gemma4toolsfix</module>
     <module>google-genai</module>
     <module>grok</module>
+    <module>name-generator</module>
+    <module>name-provider</module>
+    <module>place-provider</module>
+    <module>prompt-history</module>
   </modules>
 
   <dependencies>

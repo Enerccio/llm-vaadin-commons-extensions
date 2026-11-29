@@ -23,6 +23,12 @@ https://enerccio.github.io/llm-vaadin-commons/). Java 25, Maven, one module per 
 - **Styles:** the platform's `CssStyles`; a style of one extension stays in its own CSS (`ExtensionHasCss`).
 - **`@Extendable` hooks:** a decorator names methods, arguments and locals of the platform's `@PublicAPI`; check them
   against the platform version the extensions are built for.
+- **Places in the UI** come from the platform, never from an application's class: a panel of the user's settings is a
+  `UserExtensionContainer.Panel`, a button next to a run of a kind of inference (`InferenceSession.AGENT`, ...) an
+  `InferenceScopeActions.Action`, a dialog of requests/prompts the `PromptViewerDialog` with a `PromptDescriptor`. Register in
+  `onExtensionLoad`, unregister in `onExtensionUnload`.
+- **Chinese:** the platform's `L` texts in Chinese are `chinese-localization/LocalizationBundleZH`; a key added to `L` in
+  the platform gets its Chinese text there (`LocalizationBundleZHTest` checks every key).
 - Every extension has a `README.md` (what it does, what it sends where, settings, for developers). Record every change
   users or applications can notice in `CHANGELOG.md` under `[Unreleased]`.
 

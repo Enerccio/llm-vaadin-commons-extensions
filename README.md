@@ -10,6 +10,11 @@ classes, so one JAR works in every application on the same version of the platfo
 | [google-genai](google-genai/README.md) | Google Gemini as an inference provider (the Google Gen AI SDK, embedded). |
 | [grok](grok/README.md) | xAI Grok as an inference provider (the xAI REST API, nothing embedded). |
 | [gemma4toolsfix](gemma4toolsfix/README.md) | Sends tool results to Gemma 4 models with the role their chat template understands. |
+| [name-generator](name-generator/README.md) | Invents names (Markov chains trained on name lists) for the model, agents and the command bar. |
+| [name-provider](name-provider/README.md) | Real first names and surnames of many countries for the model, agents and the command bar. |
+| [place-provider](place-provider/README.md) | Real places of the Earth to look up for the model, agents and the command bar. |
+| [prompt-history](prompt-history/README.md) | The last requests sent to the models in a session, with the answers and the reasoning. |
+| [chinese-localization](chinese-localization/README.md) | Simplified Chinese for the texts of the platform. |
 
 ## Installing
 
@@ -17,9 +22,11 @@ Build the JARs (below) and install them in the application: Administration → E
 (`PUT /api/v1/admin/extensions/<jar>`), or copy them into the `extensions` folder of the application's data folder and
 restart it. An extension replaces an installed one with the same symbolic name.
 
-The symbolic names are the folder names (`anthropic`, `google-genai`, `grok`, `gemma4toolsfix`) and the AIs of a provider
-keep their extension id, so an installation that had these extensions from Marginalia (1.9.x, packages
-`com.github.enerccio.marginalia.extensions.*`) keeps its AIs and settings: the 2.0.0 JARs are newer and replace the old ones.
+The symbolic names are the folder names and the AIs of a provider keep their extension id, so an installation that had
+`anthropic`, `google-genai`, `grok`, `gemma4toolsfix`, `name-generator`, `name-provider`, `place-provider` or
+`prompt-history` from Marginalia (1.9.x, packages `com.github.enerccio.marginalia.extensions.*`) keeps its AIs and
+settings: the 2.0.0 JARs are newer and replace the old ones. `chinese-localization` is new: Marginalia's
+`chineselocalization` keeps Marginalia's own texts and prompts and needs it for the language.
 
 ## Building
 
