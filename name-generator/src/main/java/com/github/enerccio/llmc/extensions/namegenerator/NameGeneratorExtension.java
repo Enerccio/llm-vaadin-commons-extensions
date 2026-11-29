@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import com.github.enerccio.llm.commons.extensions.ExtensionService;
 
 /**
  * Gives the model functions to get names (categories, then names of a category from Markov chain tables), as a tool suite

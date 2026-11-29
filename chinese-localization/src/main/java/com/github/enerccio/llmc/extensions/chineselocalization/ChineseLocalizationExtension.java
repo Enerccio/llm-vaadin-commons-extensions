@@ -1,6 +1,6 @@
 package com.github.enerccio.llmc.extensions.chineselocalization;
 
-import com.github.enerccio.llm.commons.domain.service.ExtensionService;
+import com.github.enerccio.llm.commons.extensions.ExtensionService;
 import com.github.enerccio.llm.commons.domain.service.OsgiService;
 import com.github.enerccio.llm.commons.extensions.ApplicationExtension;
 import com.github.enerccio.llm.commons.extensions.ExtensionHasLocalization;

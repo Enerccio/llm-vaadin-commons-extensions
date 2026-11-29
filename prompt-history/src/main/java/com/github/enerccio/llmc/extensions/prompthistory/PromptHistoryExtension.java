@@ -17,6 +17,7 @@ import org.springframework.beans.factory.annotation.Configurable;
 import java.util.Set;
 
 import static com.github.enerccio.llmc.extensions.prompthistory.PromptHistoryLocalization.*;
+import com.github.enerccio.llm.commons.extensions.ExtensionService;
 
 /**
  * Keeps the last requests sent to the models, with their answers, in the session of each user and shows them in a

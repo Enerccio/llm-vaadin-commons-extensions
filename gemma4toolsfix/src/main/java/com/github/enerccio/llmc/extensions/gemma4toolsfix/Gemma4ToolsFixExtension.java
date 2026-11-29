@@ -2,7 +2,7 @@ package com.github.enerccio.llmc.extensions.gemma4toolsfix;
 
 import com.github.enerccio.llm.commons.domain.model.impl.AI;
 import com.github.enerccio.llm.commons.domain.model.impl.OpenAICompatible;
-import com.github.enerccio.llm.commons.domain.service.ExtensionService;
+import com.github.enerccio.llm.commons.extensions.ExtensionService;
 import com.github.enerccio.llm.commons.domain.service.InferenceServices;
 import com.github.enerccio.llm.commons.domain.service.InferenceServices.ToolRoleResolver;
 import com.github.enerccio.llm.commons.domain.service.OsgiService;

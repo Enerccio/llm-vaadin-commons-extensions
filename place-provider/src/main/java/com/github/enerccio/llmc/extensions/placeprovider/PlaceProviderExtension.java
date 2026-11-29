@@ -7,6 +7,7 @@ import org.osgi.framework.Bundle;
 import org.slf4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
+import com.github.enerccio.llm.commons.extensions.ExtensionService;
 
 /**
  * Gives the model functions to look up real places (a search by name, type and country, the places around a point, the

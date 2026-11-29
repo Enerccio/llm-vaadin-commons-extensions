@@ -7,6 +7,7 @@ import org.osgi.framework.Bundle;
 import org.slf4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
+import com.github.enerccio.llm.commons.extensions.ExtensionService;
 
 /**
  * Gives the model functions to get real names (lists of forenames and surnames of countries, then names picked at random
