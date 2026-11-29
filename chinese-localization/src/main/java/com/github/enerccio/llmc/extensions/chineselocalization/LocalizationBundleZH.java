@@ -82,7 +82,6 @@ public class LocalizationBundleZH extends LocalizationBundleBase {
         setValue(L.LABEL_AVAILABLE_VARIABLES, "可用的模板变量");
         setValue(L.LABEL_FILL_DEFAULT, "插入默认模板");
         setValue(L.LABEL_DELETE, "删除");
-        setValue(L.LABEL_BOOK, "书籍");
         setValue(L.LABEL_DESCRIPTION, "描述");
         setValue(L.LABEL_SUMMARY, "摘要");
         setValue(L.LABEL_STOP, "停止");
@@ -196,7 +195,6 @@ public class LocalizationBundleZH extends LocalizationBundleBase {
         setValue(L.LABEL_SELECT_NONE, "全不选");
         setValue(L.LABEL_STATE, "状态");
         setValue(L.LABEL_COPY, "复制");
-        setValue(L.LABEL_TAG_BOOKS, "为书籍添加标签");
         setValue(L.LABEL_NOTIFICATIONS_ALLOW_LOCAL, "允许本机和私有网络的地址");
         setValue(L.LABEL_TOOLS, "工具");
         setValue(L.LABEL_TOOLS_COUNT, "工具 (%s)");
@@ -206,7 +204,6 @@ public class LocalizationBundleZH extends LocalizationBundleBase {
         setValue(L.LABEL_TOOLS_SELECT_SHOWN, "选择当前显示项");
         setValue(L.LABEL_TOOLS_CLEAR_SHOWN, "取消选择当前显示项");
         setValue(L.LABEL_TOOLS_HINT, "给模型的提示");
-        setValue(L.LABEL_SEARCH_THIS_BRANCH, "搜索当前分支的文本");
         setValue(L.LABEL_ADVANCED_SEARCH, "高级搜索");
         setValue(L.LABEL_LIGHT_THEME, "切换到浅色主题");
         setValue(L.LABEL_DARK_THEME, "切换到深色主题");
@@ -215,9 +212,6 @@ public class LocalizationBundleZH extends LocalizationBundleBase {
         setValue(L.LABEL_RECORD_KEY, "录制");
         setValue(L.LABEL_PRESS_KEY, "请按下按键…");
         setValue(L.LABEL_NO_KEY, "无按键");
-        setValue(L.LABEL_OPEN_NEW_TURN_FORM, "打开新回合表单");
-        setValue(L.LABEL_GENERATE_FROM_NEW_TURN_FORM, "从新回合表单生成");
-        setValue(L.LABEL_SAVE_EDITED_PART, "保存正在编辑的段落");
         setValue(L.LABEL_ANNOTATE_WITH_AI, "用 AI 添加批注");
         setValue(L.LABEL_TOKENIZER, "分词器");
         setValue(L.LABEL_AUTOMATIC, "自动");
@@ -250,7 +244,6 @@ public class LocalizationBundleZH extends LocalizationBundleBase {
         setValue(L.LABEL_NOTIFICATIONS_ENABLE, "使用桌面通知");
         setValue(L.LABEL_NOTIFICATIONS_TEST, "发送测试通知");
         setValue(L.LABEL_NOTIFICATIONS_REGISTER, "注册此浏览器");
-        setValue(L.LABEL_STORY_GENERATION, "故事生成");
         setValue(L.LABEL_ACTIVE_JOBS, "运行中的作业");
         setValue(L.LABEL_JOB_KIND, "类型");
         setValue(L.LABEL_JOB_STARTED, "开始");
@@ -266,7 +259,7 @@ public class LocalizationBundleZH extends LocalizationBundleBase {
         setValue(L.LABEL_LOG_OUT_EVERYWHERE_ELSE, "在其他所有位置退出登录（其他浏览器和所有已保存的登录）");
         setValue(L.LABEL_UPDATE_AND_RESTART, "更新并重启");
         setValue(L.LABEL_CONNECTIONS, "连接数");
-        setValue(L.LABEL_RUNS_ON_BOOKS, "书籍上的运行");
+        setValue(L.LABEL_RUNS, "运行");
         setValue(L.LABEL_RUN_HOLDS, "占用");
         setValue(L.LABEL_END_RUN, "结束");
         setValue(L.LABEL_REVIEW, "审阅");
@@ -369,7 +362,7 @@ public class LocalizationBundleZH extends LocalizationBundleBase {
         setValue(L.ENUM_JOB_CALL_TYPE_IMAGE, "图像");
         setValue(L.ENUM_JOB_CALL_TYPE_OTHER, "其他");
         setValue(L.ENUM_PERMISSION_API, "API 访问");
-        setValue(L.ENUM_API_SCOPE_READ, "读取：书籍和只读命令");
+        setValue(L.ENUM_API_SCOPE_READ, "读取：数据和只读命令");
         setValue(L.ENUM_API_SCOPE_WRITE, "写入：所有命令");
         setValue(L.ENUM_API_SCOPE_UPDATE, "更新安装");
         setValue(L.ENUM_API_SCOPE_EXTENSIONS, "管理扩展");
@@ -448,8 +441,8 @@ public class LocalizationBundleZH extends LocalizationBundleBase {
         setValue(L.MSG_RESTORE_BLOCKED_ITEM, "%s“%s”需要已删除的%s“%s”（%s）");
         setValue(L.MSG_NO_EXTENDED_CONTENT, "此对象没有扩展内容。");
         setValue(L.MSG_EXTENSION_LOG_EMPTY, "该扩展尚未写入任何日志。");
-        setValue(L.MSG_DELETE_PERMANENTLY_HINT, "将所选的故事段落和世界书条目从数据库中彻底删除。其他对象只能恢复，由清理来移除。");
-        setValue(L.MSG_CONFIRM_DELETE_PERMANENTLY, "永久删除所选的 %s 个对象吗？此操作无法撤销。已删除段落下方的段落会移到其父段落下。");
+        setValue(L.MSG_DELETE_PERMANENTLY_HINT, "将所选对象从数据库中彻底删除。其他类型的对象只能恢复，由清理来移除。");
+        setValue(L.MSG_CONFIRM_DELETE_PERMANENTLY, "永久删除所选的 %s 个对象吗？此操作无法撤销。");
         setValue(L.MSG_DELETED_PERMANENTLY, "已永久删除 %s 个对象。");
         setValue(L.MSG_DELETE_PERMANENTLY_BLOCKED, "没有删除任何内容。这些对象无法移除：");
         setValue(L.MSG_DELETE_PERMANENTLY_BLOCKED_ITEM, "%s“%s”：%s");
@@ -515,7 +508,7 @@ public class LocalizationBundleZH extends LocalizationBundleBase {
         setValue(L.MSG_RUN_WRITING, "模型正在写作...");
         setValue(L.MSG_RUN_WAITS_FOR_YOU, "等待您处理");
         setValue(L.MSG_RUN_STOPPING, "正在停止...");
-        setValue(L.MSG_RUNS_NONE, "没有正在处理书籍的运行。");
+        setValue(L.MSG_RUNS_NONE, "没有正在进行的运行。");
         setValue(L.MSG_RUN_END_CONFIRM, "要在不停止其工作的情况下结束\"%s\"吗？它占用的内容会立即释放。仅用于永远不会结束的运行：其工作仍可能写入。");
         setValue(L.MSG_GPU_STEP_OK, "步骤成功。");
         setValue(L.MSG_GPU_UNLOADED, "GPU 已卸载。");
