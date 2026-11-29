@@ -572,26 +572,18 @@ public class LocalizationBundleZH extends LocalizationBundleBase {
         setValue(L.HELP_MERGE_CONSECUTIVE_ROLES, "发送前，将同一角色的连续消息（用户、用户、用户）合并为一条。当区块作为用户消息插入在最新消息之前时，有助于 llama.cpp 的提示缓存；函数调用及其结果保持分开。");
 
         // --- DESC ---
-        setValue(L.DESC_TEMPLATE_NARRATIVE_POV, "叙事视角（POV）。");
-        setValue(L.DESC_TEMPLATE_NARRATIVE_TENSE, "叙事使用的时态。");
-        setValue(L.DESC_TEMPLATE_STYLE, "文风与语气指南。");
-        setValue(L.DESC_TEMPLATE_POV_CHARACTER, "该场景的视角角色。");
-        setValue(L.DESC_TEMPLATE_SCENE_SETTING, "当前地点与场景设定。");
-        setValue(L.DESC_TEMPLATE_PRESENT_CHARACTERS, "当前在场景中的角色。");
-        setValue(L.DESC_TEMPLATE_INSTRUCTIONS, "后续情节的设定与指令。");
-        setValue(L.DESC_TEMPLATE_MANUSCRIPT_NAME, "书籍名称。");
-        setValue(L.DESC_TEMPLATE_MANUSCRIPT_DESCRIPTION, "书籍描述。");
-        setValue(L.DESC_MACRO_USER, "场景的主角（视角角色）。即 SillyTavern 的 persona 名称。");
-        setValue(L.DESC_MACRO_CHAR, "角色名称 - 视角角色。");
-        setValue(L.DESC_MACRO_GROUP, "场景中在场的角色（未设置时为视角角色）。");
-        setValue(L.DESC_MACRO_NOT_CHAR, "除视角角色外的在场角色。");
-        setValue(L.DESC_MACRO_DESCRIPTION, "书稿描述。");
-        setValue(L.DESC_MACRO_SCENARIO, "当前场景设定。");
-        setValue(L.DESC_MACRO_INPUT, "为本次续写撰写的指令。");
-        setValue(L.DESC_MACRO_LAST_MESSAGE, "当前分支的最后一段故事。");
-        setValue(L.DESC_MACRO_LAST_MESSAGE_ID, "当前分支最后一段故事的索引。");
-        setValue(L.DESC_MACRO_LAST_USER_MESSAGE, "用于最后一段故事的指令。");
-        setValue(L.DESC_MACRO_SUMMARY, "当前分支的最新摘要。");
+        setValue(L.DESC_TEMPLATE_INSTRUCTIONS, "本轮的指令。");
+        setValue(L.DESC_MACRO_USER, "用户的名字（SillyTavern 的人设名）。");
+        setValue(L.DESC_MACRO_CHAR, "角色的名字。");
+        setValue(L.DESC_MACRO_GROUP, "参与的角色（未设置时为该角色）。");
+        setValue(L.DESC_MACRO_NOT_CHAR, "除该角色外的参与角色。");
+        setValue(L.DESC_MACRO_DESCRIPTION, "所写内容的描述。");
+        setValue(L.DESC_MACRO_SCENARIO, "场景设定。");
+        setValue(L.DESC_MACRO_INPUT, "为本轮写的指令。");
+        setValue(L.DESC_MACRO_LAST_MESSAGE, "最后一条消息。");
+        setValue(L.DESC_MACRO_LAST_MESSAGE_ID, "最后一条消息的索引。");
+        setValue(L.DESC_MACRO_LAST_USER_MESSAGE, "最后一条消息使用的指令。");
+        setValue(L.DESC_MACRO_SUMMARY, "最新的摘要。");
         setValue(L.DESC_MACRO_TIME, "当前时间，可指定 UTC 偏移。");
         setValue(L.DESC_MACRO_DATE, "当前日期。");
         setValue(L.DESC_MACRO_WEEKDAY, "今天是星期几。");
@@ -631,11 +623,11 @@ public class LocalizationBundleZH extends LocalizationBundleBase {
         setValue(L.DESC_MACRO_VARIABLE_SHORTHAND, "变量简写：. 表示局部，$ 表示全局。运算符：= ++ -- += -= || ?? ||= ??= == != > >= < <=");
         setValue(L.DESC_MACRO_COMMENT, "注释，不会出现在输出中。");
         setValue(L.DESC_MACRO_COMMAND, "运行只读命令并插入其结果。只能使用标记为可用于宏的命令，结果会保留到该段落被重新生成或切换为止。");
-        setValue(L.DESC_MACRO_CLOSEST_MESSAGE, "离正在撰写的段落最近的段落；带数字时为第 n 近的段落（1 为最后一段）。没有则为空。");
+        setValue(L.DESC_MACRO_CLOSEST_MESSAGE, "离正在写的消息最近的一条；带数字时为第 n 近的（1 为最后一条）。没有时为空。");
         setValue(L.DESC_MACRO_CLOSEST_SUMMARY, "离正在撰写的段落最近的摘要；带数字时为第 n 近的摘要（1 为最新）。没有则为空。");
-        setValue(L.DESC_MACRO_CURRENT_MESSAGE, "重新生成或切换所要替换的段落文本。新段落为空。");
+        setValue(L.DESC_MACRO_CURRENT_MESSAGE, "重新生成或滑动所替换的消息的文本。新消息时为空。");
         setValue(L.DESC_MACRO_JOIN, "以第一个参数为分隔符连接其后的文本，空文本会被忽略。带空格的分隔符请使用 {{space}} 或 {{newline}}。");
-        setValue(L.DESC_MACRO_EVAL, "返回表达式的结果 true 或 false：比较（== != < <= > >= ~= contains has）可以用 and、or、not 和括号组合。文本要加引号，名称是模板的值（povCharacter、presentCharacters、无参数的宏），.name 是局部变量，$name 是全局变量。未知名称或语法错误会返回 Error。== 精确比较（数字按数值），~= 忽略大小写，contains 在文本中查找文本，has 在以逗号分隔的列表中查找项目。");
+        setValue(L.DESC_MACRO_EVAL, "返回表达式的结果 true 或 false：比较（== != < <= > >= ~= contains has）可以用 and、or、not 和括号组合。文本要加引号，名称是模板的值（instructions、无参数的宏），.name 是局部变量，$name 是全局变量。未知名称或语法错误会返回 Error。== 精确比较（数字按数值），~= 忽略大小写，contains 在文本中查找文本，has 在以逗号分隔的列表中查找项目。");
     }
 
     @Override
