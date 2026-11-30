@@ -10,6 +10,13 @@ All notable changes to these extensions are documented in this file. The format 
 
 - Built against llm-vaadin-commons 1.1.0.
 
+### Fixed
+
+- `anthropic`: a request with a JSON schema the structured outputs of the API don't take (a `minItems` above 1,
+  `maxItems`, `minLength`/`maxLength`, `minimum`/`maximum`, `oneOf`, an object without `additionalProperties: false`)
+  was rejected with a 400. The schema sent is now a copy without them (`AnthropicMessages.forAnthropic`: `minItems`
+  becomes 1, `oneOf` becomes `anyOf`); the answer is still checked against the schema of the caller.
+
 ## [2.0.0] - 2026-11-29
 
 ### Added
