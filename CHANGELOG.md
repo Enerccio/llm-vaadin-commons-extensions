@@ -6,6 +6,10 @@ All notable changes to these extensions are documented in this file. The format 
 
 ## [Unreleased]
 
+### Changed
+
+- Built against llm-vaadin-commons 1.1.0.
+
 ## [2.0.0] - 2026-11-29
 
 ### Added
