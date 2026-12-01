@@ -194,4 +194,37 @@ class AnthropicMessagesTest {
         assertTrue(AnthropicMessages.decodeThinking("anthropic-thinking:1:not base64!").isEmpty());
         assertNull(AnthropicMessages.encodeThinking(List.of()));
     }
+
+    @Test
+    void theSchemaLosesWhatTheApiRejects() throws Exception {
+        JsonNode schema = MAPPER.readTree("""
+                {"type": "object", "properties": {
+                  "questions": {"type": "array", "minItems": 6, "maxItems": 6, "uniqueItems": true,
+                    "items": {"oneOf": [
+                      {"type": "object", "properties": {"text": {"type": "string", "minLength": 3, "maxLength": 9}},
+                       "required": ["text"]},
+                      {"type": "object", "properties": {"n": {"type": "integer", "minimum": 0, "maximum": 3}},
+                       "additionalProperties": false}]}},
+                  "tags": {"type": "array", "minItems": 1, "items": {"type": "string"}}},
+                 "required": ["questions"], "additionalProperties": true}
+                """);
+        JsonNode portable = AnthropicMessages.forAnthropic(schema);
+        JsonNode questions = portable.get("properties").get("questions");
+        assertEquals(1, questions.get("minItems").asInt());
+        assertFalse(questions.has("maxItems"));
+        assertFalse(questions.has("uniqueItems"));
+        assertFalse(questions.get("items").has("oneOf"));
+        JsonNode text = questions.get("items").get("anyOf").get(0);
+        assertFalse(text.get("additionalProperties").asBoolean());
+        assertFalse(text.get("properties").get("text").has("minLength"));
+        assertFalse(text.get("properties").get("text").has("maxLength"));
+        assertFalse(questions.get("items").get("anyOf").get(1).get("properties").get("n").has("minimum"));
+        assertEquals(1, portable.get("properties").get("tags").get("minItems").asInt());
+        assertFalse(portable.get("additionalProperties").asBoolean());
+        assertEquals("questions", portable.get("required").get(0).asText());
+        // the schema of the caller is left as it was: the answer is checked against it
+        assertEquals(6, schema.get("properties").get("questions").get("minItems").asInt());
+        assertTrue(schema.get("properties").get("questions").get("items").has("oneOf"));
+        assertNull(AnthropicMessages.forAnthropic(null));
+    }
 }

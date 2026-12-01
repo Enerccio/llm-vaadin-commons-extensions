@@ -5,6 +5,7 @@ import com.anthropic.models.messages.*;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.github.enerccio.llm.commons.domain.service.InferenceException;
 import com.github.enerccio.llm.commons.domain.service.InferenceException.Type;
 import com.github.enerccio.llm.commons.domain.service.function.FunctionDefinition;
@@ -326,12 +327,74 @@ final class AnthropicMessages {
         return tool.build();
     }
 
-    /** The JSON schema the answer has to follow. */
+    /**
+     * The JSON schema the answer has to follow, as {@link #forAnthropic} makes it. The answer is still checked against
+     * the schema the caller gave, so the limits the API can't take are checked here instead.
+     */
     static JsonOutputFormat outputFormat(JsonNode schema) {
         JsonOutputFormat.Schema.Builder builder = JsonOutputFormat.Schema.builder();
-        if (schema != null && schema.isObject()) {
-            schema.fields().forEachRemaining(field -> builder.putAdditionalProperty(field.getKey(), JsonValue.fromJsonNode(field.getValue())));
+        JsonNode portable = forAnthropic(schema);
+        if (portable != null && portable.isObject()) {
+            portable.fields().forEachRemaining(field -> builder.putAdditionalProperty(field.getKey(), JsonValue.fromJsonNode(field.getValue())));
         }
         return JsonOutputFormat.builder().schema(builder.build()).build();
+    }
+
+    /** Keywords of a JSON schema the structured outputs of the API reject; they are left out. */
+    private static final Set<String> UNSUPPORTED = Set.of("minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum",
+            "multipleOf", "minLength", "maxLength", "maxItems", "uniqueItems", "minProperties", "maxProperties");
+
+    /**
+     * A copy of the schema the structured outputs of the API accept (a request with more is rejected with a 400):
+     * without the numeric, string and array limits ({@link #UNSUPPORTED}; {@code minItems} above 1 becomes 1),
+     * {@code oneOf} as {@code anyOf}, and {@code additionalProperties: false} on every object. Null stays null.
+     */
+    static JsonNode forAnthropic(JsonNode schema) {
+        if (schema == null) {
+            return null;
+        }
+        JsonNode copy = schema.deepCopy();
+        portable(copy);
+        return copy;
+    }
+
+    private static void portable(JsonNode node) {
+        if (node.isArray()) {
+            node.forEach(AnthropicMessages::portable);
+            return;
+        }
+        if (!(node instanceof ObjectNode object)) {
+            return;
+        }
+        object.remove(UNSUPPORTED);
+        JsonNode minItems = object.get("minItems");
+        if (minItems != null && minItems.isNumber() && minItems.asInt() > 1) {
+            object.put("minItems", 1);
+        }
+        JsonNode oneOf = object.remove("oneOf");
+        if (oneOf != null && !object.has("anyOf")) {
+            object.set("anyOf", oneOf);
+        }
+        boolean isObject = object.path("type").asText().equals("object")
+                || (object.path("type").isArray() && object.path("type").toString().contains("\"object\""))
+                || object.has("properties");
+        if (isObject && !(object.has("additionalProperties") && object.get("additionalProperties").isBoolean()
+                && !object.get("additionalProperties").asBoolean())) {
+            object.put("additionalProperties", false);
+        }
+        // the values of these are schemas or maps of schemas; "properties" and "$defs" are maps keyed by names
+        for (String key : List.of("items", "prefixItems", "anyOf", "allOf", "not", "if", "then", "else",
+                "contains", "additionalItems")) {
+            JsonNode child = object.get(key);
+            if (child != null) {
+                portable(child);
+            }
+        }
+        for (String key : List.of("properties", "$defs", "definitions", "patternProperties")) {
+            JsonNode map = object.get(key);
+            if (map != null && map.isObject()) {
+                map.forEach(AnthropicMessages::portable);
+            }
+        }
     }
 }
