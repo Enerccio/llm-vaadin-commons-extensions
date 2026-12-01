@@ -319,6 +319,11 @@ public class LocalizationBundleZH extends LocalizationBundleBase {
         setValue(L.LABEL_UPLOAD_FILE, "上传文件");
         setValue(L.LABEL_FOLDER_NAME, "文件夹名称");
         setValue(L.LABEL_MERGE_CONSECUTIVE_ROLES, "合并连续角色");
+        setValue(L.LABEL_CARD_ARBITER, "显卡仲裁（gpu-control）");
+        setValue(L.LABEL_CARD_ARBITER_TOKEN, "显卡仲裁的令牌");
+        setValue(L.LABEL_CARD_MODELS, "显卡上的模型");
+        setValue(L.LABEL_CARD_CONTAINERS, "显卡上的容器");
+        setValue(L.LABEL_WAITING_FOR_CARD, "正在等待显卡（%s 正在使用）");
 
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "兼容 OpenAI");
@@ -570,6 +575,8 @@ public class LocalizationBundleZH extends LocalizationBundleBase {
         setValue(L.HELP_FUNCTION_RULE, "添加到每个提供函数的请求中，例如：你只能通过函数调用来行动。不要在回复中把调用写成文本；要使用函数，就调用它。适用于把调用写成文本而不是真正调用的模型（Gemma 4）。留空：不添加。");
         setValue(L.HELP_FUNCTION_RULE_PLACEMENT, "规则放在哪里。Gemma 4 在最新用户消息中比在系统消息中更能遵守它。");
         setValue(L.HELP_MERGE_CONSECUTIVE_ROLES, "发送前，将同一角色的连续消息（用户、用户、用户）合并为一条。当区块作为用户消息插入在最新消息之前时，有助于 llama.cpp 的提示缓存；函数调用及其结果保持分开。");
+        setValue(L.HELP_GPU_CARD_ARBITER, "共享这块显卡的程序通过 gpu-control 的租约轮流使用：填写其 /gpu/lease 的地址（wss://host:8000/gpu/lease，或 gpu-control 的根地址）和令牌。gpu-control 会自行把显卡切换到锁所需的内容，应用程序在作业之间保留显卡，直到另一个程序等待它。留空：只使用步骤。");
+        setValue(L.HELP_GPU_LOCK_CARD_NEED, "在有显卡仲裁的 GPU 上：此锁需要显卡持有的内容，用逗号分隔。模型是 llama-server 路由器的 ID（可使用变量，{{model | strip:openai/}}），容器是 gpu-control 知道的名称。显卡切换到此锁时，其余内容都会被卸载或停止。");
 
         // --- DESC ---
         setValue(L.DESC_TEMPLATE_INSTRUCTIONS, "本轮的指令。");

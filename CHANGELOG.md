@@ -6,6 +6,10 @@ All notable changes to these extensions are documented in this file. The format 
 
 ## [Unreleased]
 
+### Added
+
+- `chinese-localization`: the Chinese texts of the card arbiter of a GPU (the new keys of `L` in llm-vaadin-commons 1.1.0).
+
 ### Changed
 
 - Built against llm-vaadin-commons 1.1.0.
