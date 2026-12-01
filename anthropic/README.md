@@ -12,7 +12,8 @@ shares an AI of this provider sends the text of everybody who uses it to Anthrop
 Once the extension is loaded, the **Type** list of the inference provider dialog offers **Extension**, and the **Provider**
 list of the *Per Type Settings* tab **Anthropic Claude**. The settings are the API key of the
 [Claude Console](https://platform.claude.com) (stored encrypted), the model (with a **Refresh** that lists the models the key can
-use), an optional URL for a proxy, the timeout and the retries. The reasoning settings of the dialog are used: with reasoning on,
+use), an optional URL for a proxy, the timeout, the retries and the prompt caching (5 minutes by default, 1 hour or off: the request
+carries a `cache_control` of its own, Anthropic's automatic caching, which puts the mark on the last block it can cache). The reasoning settings of the dialog are used: with reasoning on,
 the summaries of the thinking arrive as the reasoning of the answer. Claude 4.6 and later think adaptively and the
 **Reasoning Effort** is the effort of the model (low, medium, high); the earlier models think with a budget of tokens (1 024 /
 8 192 / 24 576). With reasoning off nothing is sent, and the models that cannot think without it (Opus 5.5) think as they do by
@@ -23,7 +24,7 @@ shared AIs and usage counting work as with the OpenAI-compatible provider. Usage
 and written to the cache count as prompt); the tokens of the texts the application shows are counted by Anthropic's `count_tokens`
 and fall back to the local estimate. Not sent: temperature, top p and the penalties of the protocol, which the current API
 refuses (the response size is used). Not supported: Amazon Bedrock, Google Vertex AI and Microsoft Foundry (only API keys of the
-Claude API), prompt caching, the server-side tools of Anthropic (web search...).
+Claude API), the server-side tools of Anthropic (web search...).
 
 
 The AIs of the provider stay in the database when the extension is unloaded and work again when it is loaded; while it is not

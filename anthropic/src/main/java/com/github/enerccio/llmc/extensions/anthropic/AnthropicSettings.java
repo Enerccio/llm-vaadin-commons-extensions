@@ -15,17 +15,47 @@ import java.util.function.UnaryOperator;
  * @param baseUrl        another endpoint (a proxy), empty for Anthropic's
  * @param timeoutSeconds how long to wait for the first text and between chunks
  * @param maxRetries     retries after 429 / 5xx / connection errors
+ * @param promptCache    how long Anthropic keeps the start of the prompt for the next request
  */
-record AnthropicSettings(String apiKey, String model, String baseUrl, int timeoutSeconds, int maxRetries) {
+record AnthropicSettings(String apiKey, String model, String baseUrl, int timeoutSeconds, int maxRetries,
+                         PromptCache promptCache) {
 
     static final String API_KEY = "apiKey";
     static final String MODEL = "model";
     static final String BASE_URL = "baseUrl";
     static final String TIMEOUT_SECONDS = "requestTimeoutSeconds";
     static final String MAX_RETRIES = "maxRetries";
+    static final String PROMPT_CACHE = "promptCache";
 
     static final int DEFAULT_TIMEOUT_SECONDS = 300;
     static final int DEFAULT_MAX_RETRIES = 2;
+    static final PromptCache DEFAULT_PROMPT_CACHE = PromptCache.FIVE_MINUTES;
+
+    /**
+     * Prompt caching of the Claude API: the request asks Anthropic to keep the prompt it read (automatic caching, the mark
+     * moves to the end of the conversation by itself), and the next request that starts the same way reads that part from
+     * the cache. The stored value is {@link #id}.
+     */
+    enum PromptCache {
+        OFF("off"),
+        FIVE_MINUTES("5m"),
+        ONE_HOUR("1h");
+
+        final String id;
+
+        PromptCache(String id) {
+            this.id = id;
+        }
+
+        static PromptCache of(String id) {
+            for (PromptCache cache : values()) {
+                if (cache.id.equals(id)) {
+                    return cache;
+                }
+            }
+            return DEFAULT_PROMPT_CACHE;
+        }
+    }
 
     /**
      * @param reveal decrypts the stored API key
@@ -40,7 +70,8 @@ record AnthropicSettings(String apiKey, String model, String baseUrl, int timeou
                 StringUtils.trimToEmpty(string(settings, MODEL)),
                 StringUtils.trimToEmpty(string(settings, BASE_URL)),
                 timeout > 0 ? timeout : DEFAULT_TIMEOUT_SECONDS,
-                Math.max(0, retries));
+                Math.max(0, retries),
+                PromptCache.of(string(settings, PROMPT_CACHE)));
     }
 
     /** The stored (encrypted) key of the AI, empty when there is none. */

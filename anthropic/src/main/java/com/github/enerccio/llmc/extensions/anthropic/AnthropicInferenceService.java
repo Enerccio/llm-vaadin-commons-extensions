@@ -588,6 +588,10 @@ public class AnthropicInferenceService implements InferenceService, AutoCloseabl
         MessageCreateParams.Builder request = MessageCreateParams.builder().model(model())
                 .maxTokens((long) responseTokens(run.protocol));
         new Prepared(system, turns).into(request);
+        CacheControlEphemeral cache = cacheControl();
+        if (cache != null) {
+            request.cacheControl(cache);
+        }
         if (run.sessionId != null) {
             request.putAdditionalHeader(InferenceSession.HEADER, run.sessionId);
         }
@@ -621,6 +625,19 @@ public class AnthropicInferenceService implements InferenceService, AutoCloseabl
             }
         }
         return request.build();
+    }
+
+    /**
+     * The automatic prompt caching of the request (a {@code cache_control} of the whole request: Anthropic puts the mark
+     * on the last block it can cache, so the system prompt and the story so far are read from the cache by the next request
+     * that starts the same way), or {@code null} when it is off.
+     */
+    private CacheControlEphemeral cacheControl() {
+        return switch (settings.promptCache()) {
+            case OFF -> null;
+            case FIVE_MINUTES -> CacheControlEphemeral.builder().ttl(CacheControlEphemeral.Ttl.TTL_5M).build();
+            case ONE_HOUR -> CacheControlEphemeral.builder().ttl(CacheControlEphemeral.Ttl.TTL_1H).build();
+        };
     }
 
     private int responseTokens(Protocol protocol) {

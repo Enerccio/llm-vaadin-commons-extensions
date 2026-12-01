@@ -199,6 +199,44 @@ class AnthropicServiceTest {
     }
 
     @Test
+    void promptCachingIsAskedForTheWholeRequestForFiveMinutesByDefault() throws Exception {
+        server.stream(messageStart(10, 0), text(0, "ok"), end("end_turn", 1));
+        Collector collector = new Collector();
+
+        service.stream(story(), null, collector);
+        collector.await();
+
+        JsonNode cache = server.requests.get(0).path("cache_control");
+        assertEquals("ephemeral", cache.path("type").asText());
+        assertEquals("5m", cache.path("ttl").asText());
+    }
+
+    @Test
+    void promptCachingCanBeAnHourOrOff() throws Exception {
+        server.stream(messageStart(10, 0), text(0, "ok"), end("end_turn", 1));
+        server.stream(messageStart(10, 0), text(0, "ok"), end("end_turn", 1));
+        ai.getSettings().addProperty("promptCache", "1h");
+        AnthropicInferenceService hour = newService(ai);
+        // the settings are read when the service is created
+        ai.getSettings().addProperty("promptCache", "off");
+        AnthropicInferenceService none = newService(ai);
+        try {
+            Collector first = new Collector();
+            hour.stream(story(), null, first);
+            first.await();
+            Collector second = new Collector();
+            none.stream(story(), null, second);
+            second.await();
+        } finally {
+            hour.close();
+            none.close();
+        }
+
+        assertEquals("1h", server.requests.get(0).path("cache_control").path("ttl").asText());
+        assertFalse(server.requests.get(1).has("cache_control"));
+    }
+
+    @Test
     void sessionIdOfTheRequestIsSentAsAHeader() throws Exception {
         server.stream(messageStart(10, 0), text(0, "ok"), end("end_turn", 1));
         server.stream(messageStart(10, 0), text(0, "ok"), end("end_turn", 1));

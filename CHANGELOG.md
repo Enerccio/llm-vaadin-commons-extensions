@@ -8,6 +8,9 @@ All notable changes to these extensions are documented in this file. The format 
 
 ### Added
 
+- `anthropic`: prompt caching. A new setting of the AI, **Prompt caching** (5 minutes, the default also for the AIs that
+  exist; 1 hour; off; setting key `promptCache`), asks Anthropic to cache the prompt (`cache_control` of the request,
+  automatic caching), so the next request that starts the same way reads that part from the cache.
 - `chinese-localization`: the Chinese texts of the card arbiter of a GPU (the new keys of `L` in llm-vaadin-commons 1.1.0).
 
 ### Changed

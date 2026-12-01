@@ -53,6 +53,7 @@ public class AnthropicForm implements ExtensionAIForm {
     private TextField baseUrlField;
     private IntegerField timeoutField;
     private IntegerField retriesField;
+    private ComboBox<AnthropicSettings.PromptCache> promptCacheCombo;
 
     AnthropicForm(AnthropicFactory factory, ExtensionAI ai) {
         this.factory = factory;
@@ -114,10 +115,23 @@ public class AnthropicForm implements ExtensionAIForm {
         retriesField.setHelperText(loc.getValue(L.HELP_AI_MAX_RETRIES));
         retriesField.setWidthFull();
 
-        layout.add(apiKeyLayout, modelLayout, baseUrlField, timeoutField, retriesField);
+        promptCacheCombo = new ComboBox<>(T.localized(PROMPT_CACHING));
+        promptCacheCombo.setItems(AnthropicSettings.PromptCache.values());
+        promptCacheCombo.setItemLabelGenerator(cache -> T.localized(switch (cache) {
+            case OFF -> OFF;
+            case FIVE_MINUTES -> FIVE_MINUTES;
+            case ONE_HOUR -> ONE_HOUR;
+        }));
+        promptCacheCombo.setRequired(true);
+        promptCacheCombo.setAllowCustomValue(false);
+        promptCacheCombo.setHelperText(T.localized(HOW_LONG_ANTHROPIC_KEEPS));
+        promptCacheCombo.setWidthFull();
+
+        layout.add(apiKeyLayout, modelLayout, baseUrlField, timeoutField, retriesField, promptCacheCombo);
         layout.setColspan(apiKeyLayout, 2);
         layout.setColspan(modelLayout, 2);
         layout.setColspan(baseUrlField, 2);
+        layout.setColspan(promptCacheCombo, 2);
     }
 
     private void populate() {
@@ -139,6 +153,7 @@ public class AnthropicForm implements ExtensionAIForm {
         baseUrlField.setValue(settings.baseUrl());
         timeoutField.setValue(settings.timeoutSeconds());
         retriesField.setValue(settings.maxRetries());
+        promptCacheCombo.setValue(settings.promptCache());
     }
 
     @Override
@@ -185,6 +200,9 @@ public class AnthropicForm implements ExtensionAIForm {
         }
         settings.addProperty(AnthropicSettings.TIMEOUT_SECONDS, timeoutField.getValue());
         settings.addProperty(AnthropicSettings.MAX_RETRIES, retriesField.getValue());
+        AnthropicSettings.PromptCache cache = promptCacheCombo.getValue() != null
+                ? promptCacheCombo.getValue() : AnthropicSettings.DEFAULT_PROMPT_CACHE;
+        settings.addProperty(AnthropicSettings.PROMPT_CACHE, cache.id);
     }
 
     /** Asks Anthropic for the models the key can use and offers them in the model selector. */

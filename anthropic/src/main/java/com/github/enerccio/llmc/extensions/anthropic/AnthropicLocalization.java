@@ -20,6 +20,11 @@ public class AnthropicLocalization extends PluginLocalizationBundle {
     public static final String THE_CONNECTION_TO_ANTHROPIC = "The connection to Anthropic ended before the answer was complete";
     public static final String THE_CONTEXT_WINDOW = "The context window of the model was used up";
     public static final String THE_PAYLOAD_HAS_TO_START = "The payload has to start and end with a message of the user, Claude does not continue an answer";
+    public static final String PROMPT_CACHING = "Prompt caching";
+    public static final String OFF = "Off";
+    public static final String FIVE_MINUTES = "5 minutes";
+    public static final String ONE_HOUR = "1 hour";
+    public static final String HOW_LONG_ANTHROPIC_KEEPS = "How long Anthropic keeps the prompt for the next request that starts the same way. Reading from the cache costs much less than normal input, writing to it a little more (more for 1 hour).";
 
     @Override
     protected void loadKeys() {
@@ -110,5 +115,45 @@ public class AnthropicLocalization extends PluginLocalizationBundle {
         de(THE_PAYLOAD_HAS_TO_START, "Der gesendete Inhalt muss mit einer Nachricht des Benutzers beginnen und enden, Claude setzt eine Antwort nicht fort");
         ko(THE_PAYLOAD_HAS_TO_START, "페이로드는 사용자의 메시지로 시작하고 끝나야 합니다. Claude는 응답을 이어서 쓰지 않습니다");
         it(THE_PAYLOAD_HAS_TO_START, "Il payload deve iniziare e finire con un messaggio dell'utente, Claude non continua una risposta");
+
+        ja(PROMPT_CACHING, "プロンプトキャッシュ");
+        zh(PROMPT_CACHING, "提示词缓存");
+        fr(PROMPT_CACHING, "Cache de prompt");
+        es(PROMPT_CACHING, "Caché de prompts");
+        de(PROMPT_CACHING, "Prompt-Cache");
+        ko(PROMPT_CACHING, "프롬프트 캐시");
+        it(PROMPT_CACHING, "Cache dei prompt");
+
+        ja(OFF, "オフ");
+        zh(OFF, "关闭");
+        fr(OFF, "Désactivé");
+        es(OFF, "Desactivado");
+        de(OFF, "Aus");
+        ko(OFF, "끄기");
+        it(OFF, "Disattivato");
+
+        ja(FIVE_MINUTES, "5分");
+        zh(FIVE_MINUTES, "5 分钟");
+        fr(FIVE_MINUTES, "5 minutes");
+        es(FIVE_MINUTES, "5 minutos");
+        de(FIVE_MINUTES, "5 Minuten");
+        ko(FIVE_MINUTES, "5분");
+        it(FIVE_MINUTES, "5 minuti");
+
+        ja(ONE_HOUR, "1時間");
+        zh(ONE_HOUR, "1 小时");
+        fr(ONE_HOUR, "1 heure");
+        es(ONE_HOUR, "1 hora");
+        de(ONE_HOUR, "1 Stunde");
+        ko(ONE_HOUR, "1시간");
+        it(ONE_HOUR, "1 ora");
+
+        ja(HOW_LONG_ANTHROPIC_KEEPS, "同じ内容で始まる次のリクエストのために、Anthropicがプロンプトを保持する時間です。キャッシュからの読み込みは通常の入力よりずっと安く、キャッシュへの書き込みは少し高くなります（1時間の方が高くなります）。");
+        zh(HOW_LONG_ANTHROPIC_KEEPS, "Anthropic 为下一个以相同内容开头的请求保留提示词的时长。从缓存读取比普通输入便宜得多，写入缓存则稍贵一些（1 小时更贵）。");
+        fr(HOW_LONG_ANTHROPIC_KEEPS, "Combien de temps Anthropic garde le prompt pour la prochaine requête qui commence de la même façon. La lecture depuis le cache coûte bien moins qu'une entrée normale, l'écriture un peu plus (davantage pour 1 heure).");
+        es(HOW_LONG_ANTHROPIC_KEEPS, "Cuánto tiempo guarda Anthropic el prompt para la siguiente petición que empiece igual. Leer de la caché cuesta mucho menos que la entrada normal, escribir en ella algo más (más para 1 hora).");
+        de(HOW_LONG_ANTHROPIC_KEEPS, "Wie lange Anthropic den Prompt für die nächste Anfrage aufbewahrt, die gleich beginnt. Das Lesen aus dem Cache kostet viel weniger als normale Eingabe, das Schreiben etwas mehr (mehr für 1 Stunde).");
+        ko(HOW_LONG_ANTHROPIC_KEEPS, "같은 내용으로 시작하는 다음 요청을 위해 Anthropic이 프롬프트를 보관하는 시간입니다. 캐시에서 읽는 것은 일반 입력보다 훨씬 저렴하고, 캐시에 쓰는 것은 조금 더 비쌉니다(1시간은 더 비쌉니다).");
+        it(HOW_LONG_ANTHROPIC_KEEPS, "Per quanto tempo Anthropic conserva il prompt per la prossima richiesta che inizia allo stesso modo. Leggere dalla cache costa molto meno dell'input normale, scriverci un po' di più (di più per 1 ora).");
     }
 }

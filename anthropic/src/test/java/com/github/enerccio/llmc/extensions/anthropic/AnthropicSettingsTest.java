@@ -25,6 +25,18 @@ class AnthropicSettingsTest {
         assertEquals("", settings.baseUrl());
         assertEquals(AnthropicSettings.DEFAULT_TIMEOUT_SECONDS, settings.timeoutSeconds());
         assertEquals(AnthropicSettings.DEFAULT_MAX_RETRIES, settings.maxRetries());
+        assertEquals(AnthropicSettings.PromptCache.FIVE_MINUTES, settings.promptCache());
+    }
+
+    @Test
+    void promptCacheIsReadAndAnUnknownValueIsTheDefault() {
+        ExtensionAI ai = ai();
+        ai.getSettings().addProperty("promptCache", "1h");
+        assertEquals(AnthropicSettings.PromptCache.ONE_HOUR, AnthropicSettings.of(ai, key -> key).promptCache());
+        ai.getSettings().addProperty("promptCache", "off");
+        assertEquals(AnthropicSettings.PromptCache.OFF, AnthropicSettings.of(ai, key -> key).promptCache());
+        ai.getSettings().addProperty("promptCache", "forever");
+        assertEquals(AnthropicSettings.DEFAULT_PROMPT_CACHE, AnthropicSettings.of(ai, key -> key).promptCache());
     }
 
     @Test
