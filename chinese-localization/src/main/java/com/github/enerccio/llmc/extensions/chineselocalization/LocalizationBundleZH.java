@@ -325,6 +325,19 @@ public class LocalizationBundleZH extends LocalizationBundleBase {
         setValue(L.LABEL_CARD_CONTAINERS, "显卡上的容器");
         setValue(L.LABEL_WAITING_FOR_CARD, "正在等待显卡（%s 正在使用）");
 
+        setValue(L.LABEL_PAIR_DEVICE, "配对设备");
+        setValue(L.LABEL_CONNECT_DEVICE, "连接设备");
+        setValue(L.LABEL_DEVICE_CODE, "代码");
+        setValue(L.LABEL_APPROVE, "批准");
+        setValue(L.LABEL_DENY, "拒绝");
+        setValue(L.LABEL_DEVICE_SERVER, "设备访问本服务器的地址");
+        setValue(L.LABEL_PAIRING_LINK, "代码的链接");
+        setValue(L.LABEL_API_KEYS, "API 密钥");
+        setValue(L.LABEL_ALLOW_DEVICE_LOGIN, "设备登录 (OAuth)");
+        setValue(L.LABEL_API_FOR_EVERYONE, "所有用户都可以使用 API");
+        setValue(L.LABEL_ACCESS_TOKEN_MINUTES, "访问令牌有效期（分钟）");
+        setValue(L.LABEL_REFRESH_TOKEN_DAYS, "刷新令牌有效期（天）");
+        setValue(L.LABEL_FIRST_ADMINISTRATOR, "第一位管理员");
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "兼容 OpenAI");
         setValue(L.ENUM_PROTOCOL_TYPE_OPEN_CHAT_COMPLETION, "聊天补全");
@@ -375,6 +388,9 @@ public class LocalizationBundleZH extends LocalizationBundleBase {
         setValue(L.ENUM_PROMPT_PLACEMENT_BEFORE, "在用户消息正文之前");
         setValue(L.ENUM_PROMPT_PLACEMENT_AFTER, "在用户消息正文之后");
 
+        setValue(L.ENUM_API_KEY_KIND_KEY, "API 密钥");
+        setValue(L.ENUM_API_KEY_KIND_OAUTH, "设备");
+        setValue(L.ENUM_API_KEY_KIND_LOCAL, "本机");
         // --- ERROR ---
         setValue(L.ERROR_INTERNAL_SERVER_ERROR, "内部服务器错误");
         setValue(L.ERROR_INFERENCE_DETAILS, "%s 提供方返回：%s");
@@ -534,6 +550,12 @@ public class LocalizationBundleZH extends LocalizationBundleBase {
         setValue(L.MSG_AGENT_UPLOAD_NOT_TEXT, "文件 %s 不是文本文件。智能体处理文本，因此只能上传文本文件（UTF-8）、图片（PNG、JPEG、GIF、WebP）和 zip 文件。");
         setValue(L.MSG_LOGIN_NOT_ALLOWED, "此用户名无法使用：不能包含 / \\ : * ? \" < > |，不能以句点开头或结尾，也不能以 -deleted 结尾。");
 
+        setValue(L.MSG_DEVICE_APPROVED, "设备已连接。");
+        setValue(L.MSG_DEVICE_UNKNOWN, "没有设备在等待此代码：它可能已过期。");
+        setValue(L.MSG_DEVICE_WANTS, "%s 想以你的身份使用 %s。");
+        setValue(L.MSG_DEVICE_CONNECTED, "%s 已连接。");
+        setValue(L.MSG_DEVICE_WAITING, "正在等待设备扫描代码…");
+        setValue(L.MSG_API_KEYS_OFF, "管理员已关闭 API 密钥。");
         // --- HELP ---
         setValue(L.HELP_BACKUP_SCHEDULE, "分 时 日 月 星期 - 例如：\"0 3 * * *\" 每天 3:00，\"0 */6 * * *\" 每 6 小时，\"30 2 * * 1\" 每周一 2:30。也可使用 @daily、@weekly 和 @monthly。");
         setValue(L.HELP_BACKUP_KEEP, "较旧的定时备份会被删除，0 表示全部保留。手动备份永远不会被删除。");
@@ -578,6 +600,12 @@ public class LocalizationBundleZH extends LocalizationBundleBase {
         setValue(L.HELP_GPU_CARD_ARBITER, "共享这块显卡的程序通过 gpu-control 的租约轮流使用：填写其 /gpu/lease 的地址（wss://host:8000/gpu/lease，或 gpu-control 的根地址）和令牌。gpu-control 会自行把显卡切换到锁所需的内容，应用程序在作业之间保留显卡，直到另一个程序等待它。留空：只使用步骤。");
         setValue(L.HELP_GPU_LOCK_CARD_NEED, "在有显卡仲裁的 GPU 上：此锁需要显卡持有的内容，用逗号分隔。模型是 llama-server 路由器的 ID（可使用变量，{{model | strip:openai/}}），容器是 gpu-control 知道的名称。显卡切换到此锁时，其余内容都会被卸载或停止。");
 
+        setValue(L.HELP_DEVICE_CODE, "设备上显示的代码，例如 WDJB-MJHT。");
+        setValue(L.HELP_PAIR_DEVICE, "用设备的摄像头扫描此代码：它会打开 %s 应用并将其连接到你的账户，无需输入代码。在设备连接之前请保持此窗口打开。");
+        setValue(L.HELP_DEVICE_SERVER, "设备访问此服务器的地址：在你的网络中或从外部。");
+        setValue(L.HELP_DEVICE_SERVER_LOCAL, "设备无法访问 %s：请使用本机在网络上的地址（例如 http://192.168.1.5:8080）或服务器的公网地址。");
+        setValue(L.HELP_API_LOGIN_METHODS, "客户端登录 HTTP API 的方式。关闭某种方式会立即停用其密钥和设备；重新开启后会恢复。与本服务器在同一台机器上的客户端始终可用。");
+        setValue(L.HELP_NO_AUTH, "配置中开启了免认证：没有凭据的调用将以 %s 的身份执行。仅用于开发和本机环境。");
         // --- DESC ---
         setValue(L.DESC_TEMPLATE_INSTRUCTIONS, "本轮的指令。");
         setValue(L.DESC_MACRO_USER, "用户的名字（SillyTavern 的人设名）。");
