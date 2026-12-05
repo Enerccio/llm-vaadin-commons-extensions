@@ -8,6 +8,8 @@ All notable changes to these extensions are documented in this file. The format 
 
 ### Added
 
+- `chinese-localization`: the Chinese texts of allowing an MCP client (the authorization code grant of llm-vaadin-commons:
+  `LABEL_ALLOW_CLIENT`, `MSG_CLIENT_WANTS`, `MSG_CLIENT_REQUEST_UNKNOWN`).
 - `chinese-localization`: the Chinese texts of the platform's login of clients (device login, pairing a device, API
   access).
 - `anthropic`: prompt caching. A new setting of the AI, **Prompt caching** (5 minutes, the default also for the AIs that

@@ -338,6 +338,7 @@ public class LocalizationBundleZH extends LocalizationBundleBase {
         setValue(L.LABEL_ACCESS_TOKEN_MINUTES, "访问令牌有效期（分钟）");
         setValue(L.LABEL_REFRESH_TOKEN_DAYS, "刷新令牌有效期（天）");
         setValue(L.LABEL_FIRST_ADMINISTRATOR, "第一位管理员");
+        setValue(L.LABEL_ALLOW_CLIENT, "允许应用程序");
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "兼容 OpenAI");
         setValue(L.ENUM_PROTOCOL_TYPE_OPEN_CHAT_COMPLETION, "聊天补全");
@@ -556,6 +557,8 @@ public class LocalizationBundleZH extends LocalizationBundleBase {
         setValue(L.MSG_DEVICE_CONNECTED, "%s 已连接。");
         setValue(L.MSG_DEVICE_WAITING, "正在等待设备扫描代码…");
         setValue(L.MSG_API_KEYS_OFF, "管理员已关闭 API 密钥。");
+        setValue(L.MSG_CLIENT_WANTS, "%s 想以你的身份使用 %s：读取和更改你的数据。之后你将返回 %s。");
+        setValue(L.MSG_CLIENT_REQUEST_UNKNOWN, "此登录请求已失效：请在应用程序中重新连接。");
         // --- HELP ---
         setValue(L.HELP_BACKUP_SCHEDULE, "分 时 日 月 星期 - 例如：\"0 3 * * *\" 每天 3:00，\"0 */6 * * *\" 每 6 小时，\"30 2 * * 1\" 每周一 2:30。也可使用 @daily、@weekly 和 @monthly。");
         setValue(L.HELP_BACKUP_KEEP, "较旧的定时备份会被删除，0 表示全部保留。手动备份永远不会被删除。");
