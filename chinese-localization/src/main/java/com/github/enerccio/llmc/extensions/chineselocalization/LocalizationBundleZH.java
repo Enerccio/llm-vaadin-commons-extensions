@@ -339,6 +339,7 @@ public class LocalizationBundleZH extends LocalizationBundleBase {
         setValue(L.LABEL_REFRESH_TOKEN_DAYS, "刷新令牌有效期（天）");
         setValue(L.LABEL_FIRST_ADMINISTRATOR, "第一位管理员");
         setValue(L.LABEL_ALLOW_CLIENT, "允许应用程序");
+        setValue(L.LABEL_CUSTOM_REASONING_EFFORT, "自定义推理强度");
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "兼容 OpenAI");
         setValue(L.ENUM_PROTOCOL_TYPE_OPEN_CHAT_COMPLETION, "聊天补全");
@@ -392,6 +393,7 @@ public class LocalizationBundleZH extends LocalizationBundleBase {
         setValue(L.ENUM_API_KEY_KIND_KEY, "API 密钥");
         setValue(L.ENUM_API_KEY_KIND_OAUTH, "设备");
         setValue(L.ENUM_API_KEY_KIND_LOCAL, "本机");
+        setValue(L.ENUM_REASONING_CUSTOM, "自定义");
         // --- ERROR ---
         setValue(L.ERROR_INTERNAL_SERVER_ERROR, "内部服务器错误");
         setValue(L.ERROR_INFERENCE_DETAILS, "%s 提供方返回：%s");
@@ -609,6 +611,7 @@ public class LocalizationBundleZH extends LocalizationBundleBase {
         setValue(L.HELP_DEVICE_SERVER_LOCAL, "设备无法访问 %s：请使用本机在网络上的地址（例如 http://192.168.1.5:8080）或服务器的公网地址。");
         setValue(L.HELP_API_LOGIN_METHODS, "客户端登录 HTTP API 的方式。关闭某种方式会立即停用其密钥和设备；重新开启后会恢复。与本服务器在同一台机器上的客户端始终可用。");
         setValue(L.HELP_NO_AUTH, "配置中开启了免认证：没有凭据的调用将以 %s 的身份执行。仅用于开发和本机环境。");
+        setValue(L.HELP_CUSTOM_REASONING_EFFORT, "按原样作为 reasoning_effort 发送,例如 xhigh 或 off。只有 OpenAI 兼容模型使用它;其他提供商使用其默认值。");
         // --- DESC ---
         setValue(L.DESC_TEMPLATE_INSTRUCTIONS, "本轮的指令。");
         setValue(L.DESC_MACRO_USER, "用户的名字（SillyTavern 的人设名）。");

@@ -14,7 +14,8 @@ list of the *Per Type Settings* tab **Google Gemini**. The settings are the API 
 (stored encrypted), the model (with a **Refresh** that lists the models the key can use), an optional URL for a proxy, the
 timeout, the retries and a switch for the adjustable safety filters (`BLOCK_NONE`). The reasoning settings of the dialog are
 used: the summaries of the thinking arrive as the reasoning of the answer, the effort is a thinking level for `gemini-3*`
-models and a token budget (1 024 / 8 192 / 24 576) for the others.
+models and a token budget (1 024 / 8 192 / 24 576) for the others. A custom effort sets neither: the model thinks at its
+default.
 
 Streaming, stopping, JSON schemas (`infer`), functions the model can call, attachments, limits of shared AIs and usage
 counting work as with the OpenAI-compatible provider. Usage is what Google reports; the counts the application shows are the

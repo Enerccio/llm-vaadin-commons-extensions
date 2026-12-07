@@ -16,7 +16,7 @@ encrypted), the model (with a **Refresh** that lists the models the key can use)
 
 With reasoning on, the reasoning the model shows (`reasoning_content`, as `grok-3-mini` does) arrives as the reasoning of the answer. The **Reasoning Effort** is sent as `reasoning_effort` only to `grok-3-mini` (`low` for low, `high` otherwise), as the
 other Grok models refuse the parameter; **Send the reasoning effort** can force it (*Always*, with the effort named as it is) or
-turn it off (*Never*).
+turn it off (*Never*). A custom effort is never sent: the model thinks at its default.
 
 Streaming, stopping, JSON schemas (`infer`), functions the model can call, pictures (JPEG, PNG) and text files as attachments,
 limits of shared AIs and usage counting work as with the OpenAI-compatible provider. Usage is what xAI reports: the reasoning

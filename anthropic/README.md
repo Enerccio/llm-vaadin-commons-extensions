@@ -16,7 +16,7 @@ use), an optional URL for a proxy, the timeout, the retries and the prompt cachi
 carries a `cache_control` of its own, Anthropic's automatic caching, which puts the mark on the last block it can cache). The reasoning settings of the dialog are used: with reasoning on,
 the summaries of the thinking arrive as the reasoning of the answer. Claude 4.6 and later think adaptively and the
 **Reasoning Effort** is the effort of the model (low, medium, high); the earlier models think with a budget of tokens (1 024 /
-8 192 / 24 576). With reasoning off nothing is sent, and the models that cannot think without it (Opus 5.5) think as they do by
+8 192 / 24 576; a custom effort takes 8 192, and an adaptive model gets no effort with it). With reasoning off nothing is sent, and the models that cannot think without it (Opus 5.5) think as they do by
 default, without showing it.
 
 Streaming, stopping, JSON schemas (`infer`), functions the model can call, pictures, PDF and text files as attachments, limits of

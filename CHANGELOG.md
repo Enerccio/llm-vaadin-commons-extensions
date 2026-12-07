@@ -8,6 +8,11 @@ All notable changes to these extensions are documented in this file. The format 
 
 ### Added
 
+- `chinese-localization`: the Chinese texts of the custom reasoning effort of llm-vaadin-commons
+  (`LABEL_CUSTOM_REASONING_EFFORT`, `ENUM_REASONING_CUSTOM`, `HELP_CUSTOM_REASONING_EFFORT`).
+- `anthropic`, `google-genai`, `grok`: the custom reasoning effort (`ReasoningEffort.CUSTOM`, a text for OpenAI-compatible
+  models) leaves the effort to the model: Gemini thinks at its default (thoughts shown), Grok gets no effort, a Claude
+  model with a thinking budget gets the middle budget (8192 tokens), an adaptive one no effort.
 - `chinese-localization`: the Chinese texts of allowing an MCP client (the authorization code grant of llm-vaadin-commons:
   `LABEL_ALLOW_CLIENT`, `MSG_CLIENT_WANTS`, `MSG_CLIENT_REQUEST_UNKNOWN`).
 - `chinese-localization`: the Chinese texts of the platform's login of clients (device login, pairing a device, API

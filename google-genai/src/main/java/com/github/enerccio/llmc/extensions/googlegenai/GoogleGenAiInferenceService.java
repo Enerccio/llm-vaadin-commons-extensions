@@ -570,7 +570,8 @@ public class GoogleGenAiInferenceService implements InferenceService, AutoClosea
 
     /**
      * Thought summaries and the effort of the model, when the AI has reasoning on. Gemini 3 takes a level, the earlier
-     * models a budget of tokens; without it the model thinks as it does by default, and shows nothing of it.
+     * models a budget of tokens; without it the model thinks as it does by default, and shows nothing of it. A custom effort
+     * shows the thoughts but sets neither, so the model thinks at its default.
      */
     private ThinkingConfig thinkingConfig() {
         ReasoningEffort effort = ai.getReasoningEffort();
@@ -578,6 +579,9 @@ public class GoogleGenAiInferenceService implements InferenceService, AutoClosea
             return null;
         }
         ThinkingConfig.Builder thinking = ThinkingConfig.builder().includeThoughts(true);
+        if (effort == ReasoningEffort.CUSTOM) {
+            return thinking.build();
+        }
         if (settings.model().toLowerCase(Locale.ROOT).contains("gemini-3")) {
             thinking.thinkingLevel(new ThinkingLevel(switch (effort) {
                 case LOW -> ThinkingLevel.Known.LOW;

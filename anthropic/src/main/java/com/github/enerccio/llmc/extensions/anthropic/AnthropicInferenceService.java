@@ -651,7 +651,7 @@ public class AnthropicInferenceService implements InferenceService, AutoCloseabl
 
     /**
      * Thinking, when the AI has reasoning on. Claude 4.6 and later think adaptively and show a summary of it, the earlier models
-     * think with a budget of tokens that depends on the effort. With reasoning off nothing is sent: the models that can not
+     * think with a budget of tokens that depends on the effort (a custom effort takes the middle one). With reasoning off nothing is sent: the models that can not
      * think without it (Opus 5.5) think as they do by default and the others do not think; their thinking is not shown.
      */
     private ThinkingConfigParam thinking(Protocol protocol) {
@@ -662,7 +662,7 @@ public class AnthropicInferenceService implements InferenceService, AutoCloseabl
         if (budgetThinking()) {
             long budget = switch (effort) {
                 case LOW -> 1024;
-                case MEDIUM -> 8192;
+                case MEDIUM, CUSTOM -> 8192; // a custom effort is the middle budget
                 default -> 24576;
             };
             // the budget has to be below the response size

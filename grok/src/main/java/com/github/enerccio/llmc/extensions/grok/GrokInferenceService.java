@@ -557,11 +557,13 @@ public class GrokInferenceService implements InferenceService, AutoCloseable {
 
     /**
      * The reasoning effort to send, null for none: when the AI has reasoning on and the model takes the parameter. Only
-     * {@code low} and {@code high} exist for {@code grok-3-mini}, so the medium effort is sent as {@code high} there.
+     * {@code low} and {@code high} exist for {@code grok-3-mini}, so the medium effort is sent as {@code high} there. A custom
+     * effort is not sent: the model thinks at its default.
      */
     String effort() {
         ReasoningEffort effort = ai.getReasoningEffort();
-        if (!Boolean.TRUE.equals(ai.getEnabledReasoning()) || effort == null || effort == ReasoningEffort.NONE || !settings.sendsEffort()) {
+        if (!Boolean.TRUE.equals(ai.getEnabledReasoning()) || effort == null || effort == ReasoningEffort.NONE || effort == ReasoningEffort.CUSTOM
+                || !settings.sendsEffort()) {
             return null;
         }
         if (settings.effortMode() == GrokSettings.EffortMode.AUTO) {
