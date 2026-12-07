@@ -340,6 +340,8 @@ public class LocalizationBundleZH extends LocalizationBundleBase {
         setValue(L.LABEL_FIRST_ADMINISTRATOR, "第一位管理员");
         setValue(L.LABEL_ALLOW_CLIENT, "允许应用程序");
         setValue(L.LABEL_CUSTOM_REASONING_EFFORT, "自定义推理强度");
+        setValue(L.LABEL_PAUSE, "暂停");
+        setValue(L.LABEL_RESUME, "继续");
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "兼容 OpenAI");
         setValue(L.ENUM_PROTOCOL_TYPE_OPEN_CHAT_COMPLETION, "聊天补全");
@@ -561,6 +563,9 @@ public class LocalizationBundleZH extends LocalizationBundleBase {
         setValue(L.MSG_API_KEYS_OFF, "管理员已关闭 API 密钥。");
         setValue(L.MSG_CLIENT_WANTS, "%s 想以你的身份使用 %s：读取和更改你的数据。之后你将返回 %s。");
         setValue(L.MSG_CLIENT_REQUEST_UNKNOWN, "此登录请求已失效：请在应用程序中重新连接。");
+        setValue(L.MSG_RUN_PAUSING, "此步骤后暂停");
+        setValue(L.MSG_RUN_PAUSED, "已暂停，直到你继续");
+        setValue(L.MSG_RUN_PAUSED_UNTIL, "已暂停，将于 %s 继续");
         // --- HELP ---
         setValue(L.HELP_BACKUP_SCHEDULE, "分 时 日 月 星期 - 例如：\"0 3 * * *\" 每天 3:00，\"0 */6 * * *\" 每 6 小时，\"30 2 * * 1\" 每周一 2:30。也可使用 @daily、@weekly 和 @monthly。");
         setValue(L.HELP_BACKUP_KEEP, "较旧的定时备份会被删除，0 表示全部保留。手动备份永远不会被删除。");
@@ -612,6 +617,7 @@ public class LocalizationBundleZH extends LocalizationBundleBase {
         setValue(L.HELP_API_LOGIN_METHODS, "客户端登录 HTTP API 的方式。关闭某种方式会立即停用其密钥和设备；重新开启后会恢复。与本服务器在同一台机器上的客户端始终可用。");
         setValue(L.HELP_NO_AUTH, "配置中开启了免认证：没有凭据的调用将以 %s 的身份执行。仅用于开发和本机环境。");
         setValue(L.HELP_CUSTOM_REASONING_EFFORT, "按原样作为 reasoning_effort 发送,例如 xhigh 或 off。只有 OpenAI 兼容模型使用它;其他提供商使用其默认值。");
+        setValue(L.HELP_RUN_PAUSE, "让进行中的步骤完成，然后在下一步之前等待，直到你继续或暂停超时");
         // --- DESC ---
         setValue(L.DESC_TEMPLATE_INSTRUCTIONS, "本轮的指令。");
         setValue(L.DESC_MACRO_USER, "用户的名字（SillyTavern 的人设名）。");
