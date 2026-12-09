@@ -342,6 +342,21 @@ public class LocalizationBundleZH extends LocalizationBundleBase {
         setValue(L.LABEL_CUSTOM_REASONING_EFFORT, "自定义推理强度");
         setValue(L.LABEL_PAUSE, "暂停");
         setValue(L.LABEL_RESUME, "继续");
+        setValue(L.LABEL_WEBHOOKS, "Webhook");
+        setValue(L.LABEL_ADD_WEBHOOK, "添加 Webhook");
+        setValue(L.LABEL_WEBHOOK_URL, "地址 (URL)");
+        setValue(L.LABEL_WEBHOOK_ENABLED, "启用");
+        setValue(L.LABEL_WEBHOOK_EVENTS, "事件");
+        setValue(L.LABEL_SEND_TEST, "发送测试");
+        setValue(L.LABEL_NEW_SECRET, "新密钥");
+        setValue(L.LABEL_WEBHOOK_SECRET, "密钥");
+        setValue(L.LABEL_WEBHOOK_HOUR, "%s 的时间（小时）");
+        setValue(L.LABEL_RECENT_DELIVERIES, "最近的投递");
+        setValue(L.LABEL_DELIVERY_TIME, "时间");
+        setValue(L.LABEL_DELIVERY_EVENT, "事件");
+        setValue(L.LABEL_DELIVERY_CODE, "代码");
+        setValue(L.LABEL_DELIVERY_ATTEMPTS, "尝试次数");
+        setValue(L.LABEL_DELIVERY_ERROR, "问题");
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "兼容 OpenAI");
         setValue(L.ENUM_PROTOCOL_TYPE_OPEN_CHAT_COMPLETION, "聊天补全");
@@ -396,6 +411,10 @@ public class LocalizationBundleZH extends LocalizationBundleBase {
         setValue(L.ENUM_API_KEY_KIND_OAUTH, "设备");
         setValue(L.ENUM_API_KEY_KIND_LOCAL, "本机");
         setValue(L.ENUM_REASONING_CUSTOM, "自定义");
+        setValue(L.ENUM_WEBHOOK_EVENT_PING, "测试");
+        setValue(L.ENUM_DELIVERY_STATUS_PENDING, "等待中");
+        setValue(L.ENUM_DELIVERY_STATUS_DELIVERED, "已投递");
+        setValue(L.ENUM_DELIVERY_STATUS_FAILED, "失败");
         // --- ERROR ---
         setValue(L.ERROR_INTERNAL_SERVER_ERROR, "内部服务器错误");
         setValue(L.ERROR_INFERENCE_DETAILS, "%s 提供方返回：%s");
@@ -427,6 +446,7 @@ public class LocalizationBundleZH extends LocalizationBundleBase {
         setValue(L.ERROR_API_KEY_CREATE_FAILED, "无法创建密钥：%s");
         setValue(L.ERROR_AGENT_ACTION_FAILED, "智能体操作失败：%s");
         setValue(L.ERROR_API_KEY_SAVE_FAILED, "无法保存密钥：%s");
+        setValue(L.ERROR_WEBHOOK_SAVE, "Webhook 未保存：%s");
 
         // --- MSG ---
         setValue(L.MSG_VALIDATION_FAILED_CANT_SAVE, "无法保存表单。");
@@ -566,6 +586,14 @@ public class LocalizationBundleZH extends LocalizationBundleBase {
         setValue(L.MSG_RUN_PAUSING, "此步骤后暂停");
         setValue(L.MSG_RUN_PAUSED, "已暂停，直到你继续");
         setValue(L.MSG_RUN_PAUSED_UNTIL, "已暂停，将于 %s 继续");
+        setValue(L.MSG_WEBHOOKS_HINT, "其他程序（助手、通知服务）可以得知这里发生的事情：%s 将每个事件作为签名的 JSON 发送到该地址。未以成功应答的接收方会在 1 分钟、5 分钟和 30 分钟、2 小时和 12 小时后再次收到该事件。");
+        setValue(L.MSG_WEBHOOKS_NOT_ALLOWED, "您不能使用 Webhook：管理员可以允许（发送消息到您的地址的权限）。");
+        setValue(L.MSG_WEBHOOK_SECRET_ONCE, "密钥为每个事件签名（%s）。请立即将其复制到接收方：它不会再次显示。");
+        setValue(L.MSG_WEBHOOK_TEST_DELIVERED, "测试已投递（%s）。");
+        setValue(L.MSG_WEBHOOK_TEST_FAILED, "测试未投递：%s");
+        setValue(L.MSG_DELETE_WEBHOOK, "删除 Webhook %s？其等待中的事件将不会发送。");
+        setValue(L.MSG_NEW_SECRET_CONFIRM, "为 %s 生成新密钥？旧密钥将立即停止签名。");
+        setValue(L.MSG_WEBHOOK_HOURS_HINT, "您一天中每天生成一次计划事件的时间。");
         // --- HELP ---
         setValue(L.HELP_BACKUP_SCHEDULE, "分 时 日 月 星期 - 例如：\"0 3 * * *\" 每天 3:00，\"0 */6 * * *\" 每 6 小时，\"30 2 * * 1\" 每周一 2:30。也可使用 @daily、@weekly 和 @monthly。");
         setValue(L.HELP_BACKUP_KEEP, "较旧的定时备份会被删除，0 表示全部保留。手动备份永远不会被删除。");
