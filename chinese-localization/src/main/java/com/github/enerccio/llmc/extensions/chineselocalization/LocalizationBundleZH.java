@@ -399,6 +399,7 @@ public class LocalizationBundleZH extends LocalizationBundleBase {
         setValue(L.ENUM_JOB_CALL_TYPE_IMAGE, "图像");
         setValue(L.ENUM_JOB_CALL_TYPE_OTHER, "其他");
         setValue(L.ENUM_PERMISSION_API, "API 访问");
+        setValue(L.ENUM_PERMISSION_WEB_SEARCH, "网络搜索");
         setValue(L.ENUM_API_SCOPE_READ, "读取：数据和只读命令");
         setValue(L.ENUM_API_SCOPE_WRITE, "写入：所有命令");
         setValue(L.ENUM_API_SCOPE_UPDATE, "更新安装");
