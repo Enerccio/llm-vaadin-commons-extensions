@@ -45,6 +45,12 @@ Three things worth knowing:
 - A signed thinking block must go back with the tool calls of its answer. Inside a request the service sends the whole
   answer back; the transcript of an agent keeps only the calls, so the blocks travel in the signature of the first call
   (`AnthropicMessages.encodeThinking`).
+- A signed thinking block is bound to the conversation that produced it: the system prompt, the tools and every message
+  before it. An agent run that goes on after a pause can send other tools or a re-rendered history, so an adaptive request
+  that sends thinking blocks back asks the API to drop the blocks that no longer match
+  (`thinking.block_binding.prefix_mismatch_behavior: drop_block`, beta header `thinking-binding-controls-2026-08-01`)
+  instead of refusing the request. A request that does not think sends no kept blocks; the models that think with a
+  budget do not check the binding.
 - The conversation has to start and end with a user message (models after Claude 4.5 refuse a prefilled answer). The payload
   of the application always does; any other is refused with an `InferenceException` (bad request) instead of being changed.
 

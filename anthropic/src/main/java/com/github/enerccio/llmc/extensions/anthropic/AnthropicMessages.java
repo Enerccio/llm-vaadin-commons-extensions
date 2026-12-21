@@ -34,6 +34,11 @@ import static com.github.enerccio.llmc.extensions.anthropic.AnthropicLocalizatio
  * round. The service keeps the whole answer within a request; across requests (the transcript of an agent, which keeps
  * only the calls) the blocks travel in the {@link LLMToolCall#getSignature() signature} of the first call, see
  * {@link #encodeThinking}.
+ * <p>
+ * A signed block is bound to the conversation that produced it: the system prompt, the tools and every message before it.
+ * When any of them changed since (an agent run resumed with other functions, an edited or shortened history), the
+ * service asks the API to drop the blocks that no longer match instead of refusing the request; a request that does not
+ * think leaves the kept blocks out ({@link #prepare(List, boolean)}).
  */
 final class AnthropicMessages {
 
@@ -103,6 +108,14 @@ final class AnthropicMessages {
     }
 
     static Prepared prepare(List<LLMChatMessage> payload) {
+        return prepare(payload, true);
+    }
+
+    /**
+     * @param replayThinking whether the thinking blocks kept in the signatures of the calls go back to the model; false
+     *                       when the request does not think, so that the API can not refuse a block whose conversation changed
+     */
+    static Prepared prepare(List<LLMChatMessage> payload, boolean replayThinking) {
         StringBuilder system = new StringBuilder();
         List<Turn> turns = new ArrayList<>();
         boolean leading = true;
@@ -143,8 +156,10 @@ final class AnthropicMessages {
                     leading = false;
                     List<ContentBlockParam> blocks = new ArrayList<>();
                     // the thinking comes first, with the signature the API checks
-                    for (LLMToolCall call : message.getToolCalls()) {
-                        blocks.addAll(decodeThinking(call.getSignature()));
+                    if (replayThinking) {
+                        for (LLMToolCall call : message.getToolCalls()) {
+                            blocks.addAll(decodeThinking(call.getSignature()));
+                        }
                     }
                     if (StringUtils.isNotBlank(message.getContent())) {
                         blocks.add(ContentBlockParam.ofText(message.getContent()));
@@ -178,6 +193,20 @@ final class AnthropicMessages {
             throw new InferenceException(Type.BAD_REQUEST, null, T.localized(THE_PAYLOAD_HAS_TO_START), null);
         }
         return new Prepared(system.length() == 0 ? null : system.toString(), turns);
+    }
+
+    /** Whether a turn sends a thinking block back (signed or redacted). */
+    static boolean hasThinking(List<Turn> turns) {
+        for (Turn turn : turns) {
+            if (turn.assistant) {
+                for (ContentBlockParam block : turn.blocks) {
+                    if (block.isThinking() || block.isRedactedThinking()) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
     }
 
     /** The last turn when it has the role, a new one otherwise. */

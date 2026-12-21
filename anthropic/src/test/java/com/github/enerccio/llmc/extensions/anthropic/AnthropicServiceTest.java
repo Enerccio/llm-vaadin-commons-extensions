@@ -271,6 +271,8 @@ class AnthropicServiceTest {
         assertEquals("adaptive", request.path("thinking").path("type").asText());
         assertEquals("summarized", request.path("thinking").path("display").asText());
         assertEquals("medium", request.path("output_config").path("effort").asText());
+        assertFalse(request.path("thinking").has("block_binding"), "no thinking goes back");
+        assertNull(server.betas.get(0));
     }
 
     @Test
@@ -360,12 +362,91 @@ class AnthropicServiceTest {
         assertEquals("SIG1", assistant.path("content").get(0).path("signature").asText());
         assertEquals("tool_use", assistant.path("content").get(2).path("type").asText());
         assertEquals("Mira", assistant.path("content").get(2).path("input").path("name").asText());
+        assertFalse(server.requests.get(0).path("thinking").has("block_binding"));
+        assertEquals("drop_block", server.requests.get(1).path("thinking").path("block_binding")
+                .path("prefix_mismatch_behavior").asText(), "the second round sends the signed thinking back");
+        assertEquals(AnthropicInferenceService.THINKING_BINDING_BETA, server.betas.get(1));
         JsonNode result = second.get(2).path("content").get(0);
         assertEquals("tool_result", result.path("type").asText());
         assertEquals("toolu_1", result.path("tool_use_id").asText());
         assertEquals("Mira is a ship's cook.", result.path("content").asText());
         // both requests are counted
         assertEquals(2, usage.size());
+    }
+
+    // ---- thinking kept from an earlier request (an agent run that goes on)
+
+    /** A conversation whose answer called a function, its signed thinking kept in the call as the service keeps it. */
+    private static List<LLMChatMessage> resumedRun() {
+        String kept = "anthropic-thinking:1:" + java.util.Base64.getEncoder().encodeToString(
+                "[{\"thinking\":\"Need the cook.\",\"signature\":\"SIG1\"}]".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        return List.of(LLMChatMessage.of(LLMRole.SYSTEM, "You write fiction."), LLMChatMessage.of(LLMRole.USER, "Begin."),
+                LLMChatMessage.ofToolCalls("Let me check.", List.of(LLMToolCall.of("toolu_1", "lookup", "{\"name\":\"Mira\"}", kept))),
+                LLMChatMessage.ofToolResult("toolu_1", "Mira is a ship's cook."),
+                LLMChatMessage.of(LLMRole.USER, "The run was paused and goes on."));
+    }
+
+    @Test
+    void keptThinkingGoesBackWithTheAskToDropTheBlocksBoundToAnotherConversation() throws Exception {
+        server.stream(messageStart(10, 0), text(0, "ok"), end("end_turn", 1));
+        ai.setEnabledReasoning(true);
+        ai.setReasoningEffort(ReasoningEffort.HIGH);
+        Collector collector = new Collector();
+
+        // the run goes on with other functions than the ones the thinking was made with
+        service.stream(resumedRun(), null, lookup(new ArrayList<>()), collector);
+        collector.await();
+
+        assertNull(collector.error.get());
+        JsonNode request = server.requests.get(0);
+        assertEquals("adaptive", request.path("thinking").path("type").asText());
+        assertEquals("drop_block", request.path("thinking").path("block_binding").path("prefix_mismatch_behavior").asText());
+        assertEquals(AnthropicInferenceService.THINKING_BINDING_BETA, server.betas.get(0));
+        JsonNode assistant = request.path("messages").get(1);
+        assertEquals("thinking", assistant.path("content").get(0).path("type").asText());
+        assertEquals("SIG1", assistant.path("content").get(0).path("signature").asText());
+    }
+
+    @Test
+    void keptThinkingStaysOutOfARequestThatDoesNotThink() throws Exception {
+        server.stream(messageStart(10, 0), text(0, "ok"), end("end_turn", 1));
+        Collector collector = new Collector();
+
+        service.stream(resumedRun(), null, lookup(new ArrayList<>()), collector);
+        collector.await();
+
+        assertNull(collector.error.get());
+        JsonNode request = server.requests.get(0);
+        assertFalse(request.has("thinking"));
+        assertNull(server.betas.get(0));
+        JsonNode assistant = request.path("messages").get(1);
+        assertEquals(List.of("text", "tool_use"), types(assistant.path("content")));
+    }
+
+    @Test
+    void olderModelsGetTheKeptThinkingWithoutTheBindingSetting() throws Exception {
+        ai.getSettings().addProperty("model", "claude-haiku-4-5");
+        service.close();
+        service = newService(ai);
+        server.stream(messageStart(10, 0), text(0, "ok"), end("end_turn", 1));
+        ai.setEnabledReasoning(true);
+        ai.setReasoningEffort(ReasoningEffort.LOW);
+        Collector collector = new Collector();
+
+        service.stream(resumedRun(), null, lookup(new ArrayList<>()), collector);
+        collector.await();
+
+        JsonNode request = server.requests.get(0);
+        assertEquals("enabled", request.path("thinking").path("type").asText());
+        assertFalse(request.path("thinking").has("block_binding"), "a budget does not take the setting");
+        assertNull(server.betas.get(0));
+        assertEquals("thinking", request.path("messages").get(1).path("content").get(0).path("type").asText());
+    }
+
+    private static List<String> types(JsonNode blocks) {
+        List<String> types = new ArrayList<>();
+        blocks.forEach(block -> types.add(block.path("type").asText()));
+        return types;
     }
 
     // ---- the whole answer

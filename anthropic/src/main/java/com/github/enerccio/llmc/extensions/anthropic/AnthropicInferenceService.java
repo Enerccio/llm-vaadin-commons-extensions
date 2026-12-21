@@ -2,6 +2,7 @@ package com.github.enerccio.llmc.extensions.anthropic;
 
 import com.anthropic.client.AnthropicClient;
 import com.anthropic.client.okhttp.AnthropicOkHttpClient;
+import com.anthropic.core.JsonValue;
 import com.anthropic.core.Timeout;
 import com.anthropic.core.http.StreamResponse;
 import com.anthropic.models.messages.*;
@@ -92,6 +93,11 @@ public class AnthropicInferenceService implements InferenceService, AutoCloseabl
 
     /** The response size when the AI and the protocol set none: Claude needs a limit on every request. */
     static final int DEFAULT_RESPONSE_TOKENS = 16_000;
+
+    /** The beta that lets a request say what happens to a thinking block bound to another conversation. */
+    static final String THINKING_BINDING_BETA = "thinking-binding-controls-2026-08-01";
+
+    private static final String BLOCK_BINDING = "block_binding";
 
     /**
      * The models that think with a budget of tokens (before Claude 4.6); the later ones think adaptively and refuse a budget.
@@ -264,7 +270,7 @@ public class AnthropicInferenceService implements InferenceService, AutoCloseabl
         if (!UnmeteredScope.isActive()) {
             limitService.check(ai, approximatePromptTokens(payload), responseTokens(protocol));
         }
-        Prepared prepared = AnthropicMessages.prepare(payload);
+        Prepared prepared = AnthropicMessages.prepare(payload, thinking(protocol, false) != null);
         boolean functionsOffered = functions != null && !functions.isEmpty();
         Run run = new Run(protocol, functionsOffered ? functions : null, null,
                 new Outcome(callback::isDead, (call, result, failed) -> {}, callback::onCancel, callback::onError));
@@ -368,7 +374,7 @@ public class AnthropicInferenceService implements InferenceService, AutoCloseabl
         if (!UnmeteredScope.isActive()) {
             limitService.check(ai, approximatePromptTokens(payload), responseTokens(protocol));
         }
-        Prepared prepared = AnthropicMessages.prepare(payload);
+        Prepared prepared = AnthropicMessages.prepare(payload, thinking(protocol, false) != null);
         Run run = new Run(protocol, functions != null && !functions.isEmpty() ? functions : null, schema,
                 new Outcome(callback::isDead, callback::onFunctionCall, callback::onCancel, callback::onError));
         startStreamRound(run, callback, prepared.system(), prepared.turns(), 0);
@@ -430,7 +436,7 @@ public class AnthropicInferenceService implements InferenceService, AutoCloseabl
         if (!UnmeteredScope.isActive()) {
             limitService.check(ai, approximatePromptTokens(payload), responseTokens(protocol));
         }
-        Prepared prepared = AnthropicMessages.prepare(payload);
+        Prepared prepared = AnthropicMessages.prepare(payload, thinking(protocol, false) != null);
         Run run = new Run(protocol, functions != null && !functions.isEmpty() ? functions : null, schema,
                 new Outcome(callback::isDead, callback::onFunctionCall, callback::onCancel, callback::onError));
         inferRound(run, callback, prepared.system(), prepared.turns(), 0);
@@ -596,7 +602,11 @@ public class AnthropicInferenceService implements InferenceService, AutoCloseabl
             request.putAdditionalHeader(InferenceSession.HEADER, run.sessionId);
         }
 
-        ThinkingConfigParam thinking = thinking(run.protocol);
+        boolean replaysThinking = AnthropicMessages.hasThinking(turns);
+        ThinkingConfigParam thinking = thinking(run.protocol, replaysThinking);
+        if (replaysThinking && thinking != null && thinking.isAdaptive()) {
+            request.putAdditionalHeader("anthropic-beta", THINKING_BINDING_BETA);
+        }
         OutputConfig.Builder output = OutputConfig.builder();
         boolean outputSet = false;
         if (thinking != null) {
@@ -653,8 +663,16 @@ public class AnthropicInferenceService implements InferenceService, AutoCloseabl
      * Thinking, when the AI has reasoning on. Claude 4.6 and later think adaptively and show a summary of it, the earlier models
      * think with a budget of tokens that depends on the effort (a custom effort takes the middle one). With reasoning off nothing is sent: the models that can not
      * think without it (Opus 5.5) think as they do by default and the others do not think; their thinking is not shown.
+     * <p>
+     * A signed thinking block is bound to the system prompt, the tools and the messages in front of it; an agent run that
+     * goes on with other functions or an edited history would be refused ("bound to a different conversation"). So when
+     * thinking blocks go back with an adaptive request, the API is told to drop the blocks that no longer match
+     * ({@code block_binding.prefix_mismatch_behavior: drop_block}, beta {@value #THINKING_BINDING_BETA}); the models that
+     * think with a budget do not check the binding and do not take the setting.
+     *
+     * @param replaysThinking whether the request sends thinking blocks back
      */
-    private ThinkingConfigParam thinking(Protocol protocol) {
+    private ThinkingConfigParam thinking(Protocol protocol, boolean replaysThinking) {
         ReasoningEffort effort = ai.getReasoningEffort();
         if (!Boolean.TRUE.equals(ai.getEnabledReasoning()) || effort == null || effort == ReasoningEffort.NONE) {
             return null;
@@ -669,7 +687,11 @@ public class AnthropicInferenceService implements InferenceService, AutoCloseabl
             budget = Math.min(budget, responseTokens(protocol) - 1L);
             return budget < 1024 ? null : ThinkingConfigParam.ofEnabled(ThinkingConfigEnabled.builder().budgetTokens(budget).build());
         }
-        return ThinkingConfigParam.ofAdaptive(ThinkingConfigAdaptive.builder().display(ThinkingConfigAdaptive.Display.SUMMARIZED).build());
+        ThinkingConfigAdaptive.Builder adaptive = ThinkingConfigAdaptive.builder().display(ThinkingConfigAdaptive.Display.SUMMARIZED);
+        if (replaysThinking) {
+            adaptive.putAdditionalProperty(BLOCK_BINDING, JsonValue.from(Map.of("prefix_mismatch_behavior", "drop_block")));
+        }
+        return ThinkingConfigParam.ofAdaptive(adaptive.build());
     }
 
     private OutputConfig.Effort effort() {

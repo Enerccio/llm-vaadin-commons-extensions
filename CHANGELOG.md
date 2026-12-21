@@ -28,6 +28,11 @@ All notable changes to these extensions are documented in this file. The format 
   `maxItems`, `minLength`/`maxLength`, `minimum`/`maximum`, `oneOf`, an object without `additionalProperties: false`)
   was rejected with a 400. The schema sent is now a copy without them (`AnthropicMessages.forAnthropic`: `minItems`
   becomes 1, `oneOf` becomes `anyOf`); the answer is still checked against the schema of the caller.
+- `anthropic`: an agent run that went on after a pause (or whose tools, system prompt or earlier messages changed) was
+  refused with "Invalid `signature` in `thinking` block. The block is bound to a different conversation". A request
+  that sends thinking blocks back now asks the API to drop the blocks bound to another conversation
+  (`block_binding.prefix_mismatch_behavior: drop_block`, beta `thinking-binding-controls-2026-08-01`), and a request
+  that does not think leaves the kept blocks out.
 
 ## [2.0.0] - 2026-11-29
 
