@@ -116,6 +116,14 @@ public class GoogleGenAiInferenceService implements InferenceService, AutoClosea
         this.sessionIds = sessionIds;
     }
 
+    /** What the application injects, for a test that has no Spring context. */
+    void wire(TokenizerService tokenizerService, Configuration configuration, UsageService usageService, AILimitService limitService) {
+        this.tokenizerService = tokenizerService;
+        this.configuration = configuration;
+        this.usageService = usageService;
+        this.limitService = limitService;
+    }
+
     /**
      * The time the request of the book is on the wire, for the generation time of the writing statistics; nothing for a request that
      * is not metered or has no book (and in a test without the application).
@@ -241,6 +249,16 @@ public class GoogleGenAiInferenceService implements InferenceService, AutoClosea
     @Override
     public CancellationToken round(List<LLMChatMessage> payload, Protocol protocol, FunctionSet functions,
                                    InferenceRoundCallback callback) throws Exception {
+        return round(payload, protocol, functions, false, callback);
+    }
+
+    /**
+     * A round in which the model has to answer in text: the declarations of the functions stay in the request (the conversation
+     * holds their calls, and the prefix a cache was written for stays the same), the function calling mode is {@code NONE}.
+     */
+    @Override
+    public CancellationToken round(List<LLMChatMessage> payload, Protocol protocol, FunctionSet functions, boolean noFunctionCalls,
+                                   InferenceRoundCallback callback) throws Exception {
         if (!UnmeteredScope.isActive()) {
             limitService.check(ai, approximatePromptTokens(payload), TokenLimits.responseTokens(ai, protocol));
         }
@@ -253,7 +271,8 @@ public class GoogleGenAiInferenceService implements InferenceService, AutoClosea
                 new Outcome(callback::isDead, (call, result, failed) -> {}, callback::onCancel, callback::onError));
         Client sdk = client();
         String model = model();
-        GenerateContentConfig config = config(run, false);
+        boolean callsAllowed = functionsOffered && !noFunctionCalls;
+        GenerateContentConfig config = config(run, functionsOffered && noFunctionCalls);
 
         AsyncRunnableWrapper wrapper = new AsyncRunnableWrapper(configuration);
         CompletableFuture.runAsync(() -> {
@@ -270,7 +289,7 @@ public class GoogleGenAiInferenceService implements InferenceService, AutoClosea
                     }
                     long millis = (System.nanoTime() - began) / 1_000_000;
                     Answer answer = new Answer();
-                    List<ChunkPiece> pieces = answer.absorb(response, functionsOffered);
+                    List<ChunkPiece> pieces = answer.absorb(response, callsAllowed);
                     TokenUsage counted = run.metered
                             ? recordUsage(run.attributes, run.book, prepared.contents(), answer.reported, answer.received.toString()) : null;
                     if (run.outcome.dead().getAsBoolean() || run.token.isCancelled()) {

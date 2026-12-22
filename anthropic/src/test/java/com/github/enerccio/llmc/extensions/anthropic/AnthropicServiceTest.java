@@ -549,6 +549,64 @@ class AnthropicServiceTest {
         assertEquals(List.of("REASONING:Hm.", "RESPONSE:Looking."), shown, "the answer is shown while it is written");
     }
 
+    /** What a round hands back, or how it ended. */
+    private static final class RoundCollector implements InferenceRoundCallback {
+        final AtomicReference<String> text = new AtomicReference<>();
+        final AtomicReference<List<LLMToolCall>> calls = new AtomicReference<>();
+        final AtomicReference<Throwable> error = new AtomicReference<>();
+        final CountDownLatch done = new CountDownLatch(1);
+
+        @Override
+        public void onRound(String t, List<LLMToolCall> c, RoundUsage u) {
+            text.set(t);
+            calls.set(c);
+            done.countDown();
+        }
+
+        @Override
+        public void onCancel() {
+            done.countDown();
+        }
+
+        @Override
+        public void onError(Throwable exception) {
+            error.set(exception);
+            done.countDown();
+        }
+
+        void await() throws InterruptedException {
+            assertTrue(done.await(WAIT_SECONDS, TimeUnit.SECONDS), "the round did not end");
+        }
+    }
+
+    @Test
+    void roundThatForbidsCallsKeepsTheDefinitionsAndTellsTheModelNotToCall() throws Exception {
+        server.stream(messageStart(10, 0), text(0, "In words."), end("end_turn", 3));
+        RoundCollector collector = new RoundCollector();
+
+        service.round(story(), null, lookup(new ArrayList<>()), true, collector);
+        collector.await();
+
+        assertNull(collector.error.get());
+        assertEquals("In words.", collector.text.get());
+        JsonNode request = server.requests.get(0);
+        assertEquals("lookup", request.path("tools").get(0).path("name").asText());
+        assertEquals("none", request.path("tool_choice").path("type").asText());
+    }
+
+    @Test
+    void roundThatAllowsCallsSendsNoToolChoice() throws Exception {
+        server.stream(messageStart(10, 0), text(0, "ok"), end("end_turn", 1));
+        RoundCollector collector = new RoundCollector();
+
+        service.round(story(), null, lookup(new ArrayList<>()), false, collector);
+        collector.await();
+
+        JsonNode request = server.requests.get(0);
+        assertEquals("lookup", request.path("tools").get(0).path("name").asText());
+        assertFalse(request.has("tool_choice"));
+    }
+
     // ---- failures
 
     private Type failureOf(int status, String type, String message) {

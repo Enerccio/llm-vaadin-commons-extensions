@@ -267,6 +267,16 @@ public class AnthropicInferenceService implements InferenceService, AutoCloseabl
     @Override
     public CancellationToken round(List<LLMChatMessage> payload, Protocol protocol, FunctionSet functions,
                                    InferenceRoundCallback callback) throws Exception {
+        return round(payload, protocol, functions, false, callback);
+    }
+
+    /**
+     * A round in which the model has to answer in text: the definitions of the functions stay in the request (the conversation
+     * holds their calls, and the prefix the cache was written for stays the same), the model is told not to call any.
+     */
+    @Override
+    public CancellationToken round(List<LLMChatMessage> payload, Protocol protocol, FunctionSet functions, boolean noFunctionCalls,
+                                   InferenceRoundCallback callback) throws Exception {
         if (!UnmeteredScope.isActive()) {
             limitService.check(ai, approximatePromptTokens(payload), responseTokens(protocol));
         }
@@ -275,7 +285,7 @@ public class AnthropicInferenceService implements InferenceService, AutoCloseabl
         Run run = new Run(protocol, functionsOffered ? functions : null, null,
                 new Outcome(callback::isDead, (call, result, failed) -> {}, callback::onCancel, callback::onError));
         AnthropicClient sdk = client();
-        MessageCreateParams params = request(run, prepared.system(), prepared.turns(), false);
+        MessageCreateParams params = request(run, prepared.system(), prepared.turns(), functionsOffered && noFunctionCalls);
 
         AsyncRunnableWrapper wrapper = new AsyncRunnableWrapper(configuration);
         CompletableFuture.runAsync(() -> {
