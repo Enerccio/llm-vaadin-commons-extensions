@@ -13,6 +13,10 @@ An application's own texts are not here: an application that has them in Chinese
 which registers its `TextBundle`s for the language. With this extension alone the application's own texts are shown in
 English; with the application's extension alone Chinese is not offered.
 
+The JAR has to be built against the version of the platform the application runs (see
+[Building](../README.md#building)): it names every key of the platform's `L` of that version, so one built against a
+newer platform does not load on an older one.
+
 ## For developers
 
 `ChineseLocalizationExtension` implements `ExtensionHasLocalization` and returns `LocalizationBundleZH`, the Chinese text

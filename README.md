@@ -29,6 +29,12 @@ keeps its AIs and settings: the 2.0.0 JARs are newer and replace the old ones. `
 the platform only: an application that has its own texts and prompts in Chinese ships them in an extension of its own
 (with another symbolic name), which needs `chinese-localization` installed for the language to be offered.
 
+Install the JARs built against the version of the platform the application runs (the application says which
+llm-vaadin-commons it is built on; see [Building](#building)). An extension built against a newer platform can name
+classes, methods or texts an older one lacks and then fails to load or at its first use: `chinese-localization`, for
+one, has a text for every key of the platform's `L` it is built against, and a key the running platform lacks is an
+error. After an update of the application, install the extensions built against its new platform.
+
 ## Building
 
 JDK 25 and Maven 3.9, with llm-vaadin-commons installed in the local repository first:
@@ -40,7 +46,8 @@ mvn package -pl grok             # one
 ```
 
 `llm-vaadin-commons.version` in `pom.xml` is the platform the extensions are built against; build them against the
-version the application runs.
+version the application runs: check out the platform at that version before its `install`, and
+`mvn package -Dllm-vaadin-commons.version=<version>`.
 
 ## License
 
