@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.github.enerccio.llm.commons.domain.service.function.FunctionDefinition;
 import com.github.enerccio.llm.commons.domain.service.inference.LLMAttachment;
 import com.github.enerccio.llm.commons.domain.service.inference.LLMChatMessage;
+import com.github.enerccio.llm.commons.domain.service.inference.LLMRole;
 import com.github.enerccio.llm.commons.domain.service.inference.LLMToolCall;
 import org.apache.commons.lang3.StringUtils;
 
@@ -17,7 +18,8 @@ import static com.github.enerccio.llmc.extensions.grok.GrokClient.MAPPER;
 
 /**
  * The payload of the application as the {@code messages} of a chat completion, and the other JSON parts of the request (tools,
- * the response format). The system messages stay where they are (xAI takes them anywhere), a message of nothing is left out.
+ * the response format). The system messages stay where they are (xAI takes them anywhere), a message of nothing is left out;
+ * the result of a call is always sent, with an empty text when the function returned nothing.
  */
 final class GrokMessages {
 
@@ -30,7 +32,9 @@ final class GrokMessages {
     static ArrayNode messages(List<LLMChatMessage> payload) {
         ArrayNode messages = MAPPER.createArrayNode();
         for (LLMChatMessage message : payload) {
-            if (message.getContent() == null && !message.hasAttachments() && !message.hasToolCalls()) {
+            if (message.getContent() == null && !message.hasAttachments() && !message.hasToolCalls()
+                    && message.getRole() != LLMRole.TOOL) {
+                // a call must have its result, so the result of nothing is not left out
                 continue;
             }
             switch (message.getRole()) {

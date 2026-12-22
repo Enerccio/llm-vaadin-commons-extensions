@@ -55,6 +55,20 @@ class GrokMessagesTest {
     }
 
     @Test
+    void theResultOfACallThatReturnedNothingIsSentWithAnEmptyText() {
+        LLMChatMessage said = LLMChatMessage.ofToolCalls(null, List.of(LLMToolCall.of("c1", "save", "{}")));
+        LLMChatMessage result = LLMChatMessage.of(LLMRole.TOOL, null);
+        result.setToolCallId("c1");
+
+        JsonNode messages = GrokMessages.messages(List.of(LLMChatMessage.of(LLMRole.USER, "Save it."), said, result));
+
+        assertEquals(3, messages.size());
+        assertEquals("tool", messages.get(2).path("role").asText());
+        assertEquals("c1", messages.get(2).path("tool_call_id").asText());
+        assertEquals("", messages.get(2).path("content").asText("missing"));
+    }
+
+    @Test
     void picturesAreSentAsDataUrls() {
         LLMChatMessage user = LLMChatMessage.of(LLMRole.USER, "Look.");
         user.addAttachment(LLMAttachment.of("image/png", new byte[]{1, 2, 3}));
