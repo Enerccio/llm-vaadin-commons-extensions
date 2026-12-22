@@ -188,4 +188,18 @@ class GoogleGenAiMessagesTest {
 
         assertTrue(parts.get(0).thoughtSignature().isEmpty());
     }
+
+    @Test
+    void whatAnotherProviderKeptAsTheSignatureOfACallIsNoSignature() {
+        // the thinking blocks another provider keeps with the first call of an answer
+        String foreign = "anthropic-thinking:1:" + java.util.Base64.getEncoder().encodeToString(new byte[]{1, 2, 3});
+
+        List<Part> plain = callParts(GoogleGenAiMessages.prepare(List.of(twoCalls(foreign)), false));
+        List<Part> gemini3 = callParts(GoogleGenAiMessages.prepare(List.of(twoCalls(foreign)), true));
+
+        assertTrue(plain.get(0).thoughtSignature().isEmpty());
+        assertEquals("read_file", plain.get(0).functionCall().orElseThrow().name().orElseThrow());
+        assertArrayEquals(GoogleGenAiMessages.SKIP_SIGNATURE.getBytes(java.nio.charset.StandardCharsets.UTF_8),
+                gemini3.get(0).thoughtSignature().orElseThrow(), "the call counts as one without a signature");
+    }
 }

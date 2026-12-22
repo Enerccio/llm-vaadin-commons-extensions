@@ -91,7 +91,7 @@ final class GoogleGenAiMessages {
                     if (StringUtils.isNotEmpty(message.getContent())) {
                         parts.add(Part.fromText(message.getContent()));
                     }
-                    boolean signed = message.getToolCalls().stream().anyMatch(call -> call.getSignature() != null);
+                    boolean signed = message.getToolCalls().stream().anyMatch(call -> thoughtSignature(call.getSignature()) != null);
                     boolean first = true;
                     for (LLMToolCall call : message.getToolCalls()) {
                         callNames.put(call.getId(), call.getName());
@@ -151,6 +151,21 @@ final class GoogleGenAiMessages {
     /** The value Google documents for a call whose thought signature is not there. */
     static final String SKIP_SIGNATURE = "skip_thought_signature_validator";
 
+    /**
+     * The thought signature Gemini gave a call, kept with it as Base64; null when the call has none or carries what another
+     * provider keeps there (the transcript of an agent that went on with another AI), which is no signature for Gemini.
+     */
+    static byte[] thoughtSignature(String signature) {
+        if (StringUtils.isEmpty(signature)) {
+            return null;
+        }
+        try {
+            return Base64.getDecoder().decode(signature);
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+    }
+
     private static Part callPart(LLMToolCall call, boolean fallback) {
         Map<String, Object> arguments;
         try {
@@ -163,8 +178,9 @@ final class GoogleGenAiMessages {
             builder.id(call.getId());
         }
         Part.Builder part = Part.builder().functionCall(builder.build());
-        if (call.getSignature() != null) {
-            part.thoughtSignature(Base64.getDecoder().decode(call.getSignature()));
+        byte[] signature = thoughtSignature(call.getSignature());
+        if (signature != null) {
+            part.thoughtSignature(signature);
         } else if (fallback) {
             part.thoughtSignature(SKIP_SIGNATURE.getBytes(java.nio.charset.StandardCharsets.UTF_8));
         }
