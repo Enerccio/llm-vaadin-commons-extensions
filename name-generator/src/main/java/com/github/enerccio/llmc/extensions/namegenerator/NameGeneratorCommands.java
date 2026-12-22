@@ -11,7 +11,7 @@ import java.util.stream.Collectors;
 /**
  * The names of the Markov chain tables as commands, for the command bar and for agents: {@code list-name-categories}
  * and {@code generate-names}. The same as the functions {@link NameGeneratorFunctions} give a model that is asked
- * directly, here the caller writes the names into whatever it does next (a prompt, a lore entry).
+ * directly, here the caller writes the names into whatever it does next (a prompt, a text it writes).
  */
 public class NameGeneratorCommands {
 

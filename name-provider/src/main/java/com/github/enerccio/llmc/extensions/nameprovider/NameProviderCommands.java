@@ -9,7 +9,7 @@ import java.util.concurrent.ThreadLocalRandom;
 /**
  * The real names of the lists as commands, for the command bar and for agents: {@code list-real-name-lists} and
  * {@code pick-real-names}. The same as the functions {@link NameProviderFunctions} give a model that is asked directly,
- * here the caller writes the names into whatever it does next (a prompt, a lore entry).
+ * here the caller writes the names into whatever it does next (a prompt, a text it writes).
  */
 public class NameProviderCommands {
 

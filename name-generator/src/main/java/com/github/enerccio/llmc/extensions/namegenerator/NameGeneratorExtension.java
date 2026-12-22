@@ -16,8 +16,8 @@ import com.github.enerccio.llm.commons.extensions.ExtensionService;
 
 /**
  * Gives the model functions to get names (categories, then names of a category from Markov chain tables), as a tool suite
- * and as commands. Both are registered with the tool service, which removes them when the extension is unloaded; the
- * Lore Generator, the Arc Outline and whoever else lets the user choose tools offer the functions to the model.
+ * and as commands. Both are registered with the tool service, which removes them when the extension is unloaded; every
+ * part of the application that lets the user choose tools offers the functions to the model.
  * <p>
  * Other extensions can add categories of their own with the public methods at the end of this class ({@link #registerWords},
  * {@link #registerGenerator}, {@link #unregister}, {@link #unregisterAll}), found among the loaded extensions by the name of this class and called by

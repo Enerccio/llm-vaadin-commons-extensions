@@ -22,11 +22,12 @@ Build the JARs (below) and install them in the application: Administration → E
 (`PUT /api/v1/admin/extensions/<jar>`), or copy them into the `extensions` folder of the application's data folder and
 restart it. An extension replaces an installed one with the same symbolic name.
 
-The symbolic names are the folder names and the AIs of a provider keep their extension id, so an installation that had
+The symbolic names are the folder names and the AIs of a provider keep their extension id, so an installation that has
 `anthropic`, `google-genai`, `grok`, `gemma4toolsfix`, `name-generator`, `name-provider`, `place-provider` or
-`prompt-history` from Marginalia (1.9.x, packages `com.github.enerccio.marginalia.extensions.*`) keeps its AIs and
-settings: the 2.0.0 JARs are newer and replace the old ones. `chinese-localization` is new: Marginalia's
-`chineselocalization` keeps Marginalia's own texts and prompts and needs it for the language.
+`prompt-history` in a version before 2.0.0 (1.9.x, when they were built with an application and had other packages)
+keeps its AIs and settings: the 2.0.0 JARs are newer and replace the old ones. `chinese-localization` has the texts of
+the platform only: an application that has its own texts and prompts in Chinese ships them in an extension of its own
+(with another symbolic name), which needs `chinese-localization` installed for the language to be offered.
 
 ## Building
 

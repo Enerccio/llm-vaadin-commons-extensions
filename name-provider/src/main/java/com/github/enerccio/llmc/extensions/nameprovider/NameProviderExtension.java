@@ -12,7 +12,7 @@ import com.github.enerccio.llm.commons.extensions.ExtensionService;
 /**
  * Gives the model functions to get real names (lists of forenames and surnames of countries, then names picked at random
  * from one of them), as a tool suite and as commands. Both are registered with the tool service, which removes them when
- * the extension is unloaded; the Lore Generator, the Arc Outline and whoever else lets the user choose tools offer the
+ * the extension is unloaded; every part of the application that lets the user choose tools offers the
  * functions to the model.
  */
 @Configurable

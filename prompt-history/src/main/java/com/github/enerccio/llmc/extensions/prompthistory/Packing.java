@@ -11,7 +11,7 @@ import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 
 /**
- * Keeps a finished request small: JSON, gzipped. A prompt is the whole story context, repeated almost word for word by
+ * Keeps a finished request small: JSON, gzipped. A prompt is the whole context of the work, repeated almost word for word by
  * the next request, and compresses well; it is unpacked only when the dialog shows it.
  */
 final class Packing {

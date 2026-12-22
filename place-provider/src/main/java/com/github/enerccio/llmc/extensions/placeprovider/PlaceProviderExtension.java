@@ -12,8 +12,8 @@ import com.github.enerccio.llm.commons.extensions.ExtensionService;
 /**
  * Gives the model functions to look up real places (a search by name, type and country, the places around a point, the
  * distance of two places), from the notable places of Natural Earth, as a tool suite and as commands. Both are
- * registered with the tool service, which removes them when the extension is unloaded; the Lore Generator, the Arc Outline
- * and whoever else lets the user choose tools offer the functions to the model.
+ * registered with the tool service, which removes them when the extension is unloaded; every part of the application
+ * that lets the user choose tools offers the functions to the model.
  */
 @Configurable
 public class PlaceProviderExtension implements ApplicationExtension {
