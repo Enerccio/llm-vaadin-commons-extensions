@@ -391,6 +391,23 @@ class AnthropicServiceTest {
         assertEquals(2, usage.size());
     }
 
+    @Test
+    void aCallTheModelDidNotNameGoesBackUnderTheIdOfItsResult() throws Exception {
+        // a proxy that leaves the id of the call empty
+        server.stream(messageStart(50, 0), toolUse(0, "", "lookup", "{\"name\":\"Mira\"}"), end("tool_use", 20));
+        server.stream(messageStart(80, 0), text(0, "Mira cooks."), end("end_turn", 5));
+        Collector collector = new Collector();
+
+        service.stream(story(), null, lookup(Collections.synchronizedList(new ArrayList<>())), collector);
+        collector.await();
+
+        assertNull(collector.error.get());
+        JsonNode second = server.requests.get(1).path("messages");
+        String called = second.get(1).path("content").get(0).path("id").asText();
+        assertTrue(called.startsWith(AnthropicMessages.GENERATED_ID_PREFIX), called);
+        assertEquals(called, second.get(2).path("content").get(0).path("tool_use_id").asText());
+    }
+
     // ---- thinking kept from an earlier request (an agent run that goes on)
 
     /** A conversation whose answer called a function, its signed thinking kept in the call as the service keeps it. */

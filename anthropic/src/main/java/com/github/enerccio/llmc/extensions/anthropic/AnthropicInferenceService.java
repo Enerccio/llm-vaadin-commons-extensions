@@ -783,10 +783,20 @@ public class AnthropicInferenceService implements InferenceService, AutoCloseabl
      */
     private void callFunctions(Run run, Outcome outcome, List<Turn> turns, Answer answer, Consumer<List<Turn>> nextRound) {
         List<Turn> next = new ArrayList<>(turns);
-        // what the model said in this round goes back in front of the results, with its signed thinking
+        // what the model said in this round goes back in front of the results, with its signed thinking; a call the model did not
+        // name goes back under the id its result answers
+        List<LLMToolCall> calls = answer.calls();
         Turn said = new Turn(true);
+        int made = 0;
         for (ContentBlock block : answer.message.content()) {
-            said.blocks.add(block.toParam());
+            ContentBlockParam param = block.toParam();
+            if (param.isToolUse()) {
+                String id = calls.get(made++).getId();
+                if (!id.equals(param.asToolUse().id())) {
+                    param = ContentBlockParam.ofToolUse(param.asToolUse().toBuilder().id(id).build());
+                }
+            }
+            said.blocks.add(param);
         }
         next.add(said);
         Turn results = new Turn(false);
@@ -800,7 +810,7 @@ public class AnthropicInferenceService implements InferenceService, AutoCloseabl
         });
 
         CompletableFuture<Void> chain = CompletableFuture.completedFuture(null);
-        for (LLMToolCall call : answer.calls()) {
+        for (LLMToolCall call : calls) {
             chain = chain.thenCompose(_ -> {
                 if (stopped.getAsBoolean()) {
                     throw new CancellationException();
@@ -966,6 +976,7 @@ public class AnthropicInferenceService implements InferenceService, AutoCloseabl
         final StringBuilder received = new StringBuilder();
         /** The whole message, once the stream ended; null before and when it was cut short. */
         Message message;
+        private List<LLMToolCall> calls;
 
         /** Reads the event; returns the pieces of text it brought. */
         List<ChunkPiece> absorb(RawMessageStreamEvent event) {
@@ -1000,14 +1011,21 @@ public class AnthropicInferenceService implements InferenceService, AutoCloseabl
             return message == null ? null : TokenUsage.of(message.usage());
         }
 
-        /** The calls the model made, in order; empty for an answer that did not end. */
+        /**
+         * The calls the model made, in order; empty for an answer that did not end. They are read once: a call the model did not
+         * name keeps the id that was made up for it.
+         */
         List<LLMToolCall> calls() {
-            List<LLMToolCall> calls = new ArrayList<>();
-            if (message != null) {
+            if (message == null) {
+                return List.of();
+            }
+            if (calls == null) {
+                List<LLMToolCall> made = new ArrayList<>();
                 for (ContentBlock block : message.content()) {
-                    block.toolUse().ifPresent(call -> calls.add(LLMToolCall.of(AnthropicMessages.callId(call), call.name(),
+                    block.toolUse().ifPresent(call -> made.add(LLMToolCall.of(AnthropicMessages.callId(call), call.name(),
                             AnthropicMessages.argumentsJson(call))));
                 }
+                calls = List.copyOf(made);
             }
             return calls;
         }
