@@ -33,6 +33,8 @@ Notes:
   with the logout of its user, it is gone when 10 other runs have sent requests after it, when the extension is unloaded
   or updated, or when the server restarts. A run without a history (it sent no request, or its history is gone) shows an
   empty list.
+- The dates are written in the format of your language and in the time zone of your browser (in the server's while the
+  browser has not told its own).
 - Everything is shown as it was sent, the user's texts included: do not open the dialog on a shared screen.
 
 ## For developers
@@ -47,5 +49,6 @@ extension itself (`PromptHistory.ofAgentRun` for a request, `agentRun` to look a
 `UserExtensionContainer.Panel`, the agent's button an `InferenceScopeActions.Action` for the scope kind
 `InferenceSession.AGENT` (the application shows it where it shows a run, `InferenceScopeActionBar`); both are removed on
 unload. The dialog is the platform's `PromptViewerDialog`, described by a `PromptDescriptor` (the columns of the list, the tabs
-Request, Reasoning and Response), and refreshes itself from the store with `refreshFromAnyThread`. See the platform's
+Request, Reasoning and Response), and refreshes itself from the store with `refreshFromAnyThread`; its dates use the locale of the UI (the platform's
+`PageLanguage` keeps it the one of the user's language) and the time zone of `ExtendedClientDetails`. See the platform's
 documentation, https://enerccio.github.io/llm-vaadin-commons/ (extensions, services).

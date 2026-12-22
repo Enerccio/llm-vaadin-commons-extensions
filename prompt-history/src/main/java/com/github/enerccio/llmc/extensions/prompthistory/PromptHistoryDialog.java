@@ -6,10 +6,15 @@ import com.vaadin.flow.component.button.Button;
 import com.github.enerccio.llm.commons.domain.service.InferenceListener.FunctionCall;
 import com.github.enerccio.llm.commons.domain.service.InferenceListener.Message;
 import com.github.enerccio.llm.commons.domain.service.InferenceListener.Outcome;
+import com.vaadin.flow.component.UI;
+import com.vaadin.flow.component.page.ExtendedClientDetails;
+
+import java.time.DateTimeException;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
 import java.util.List;
+import java.util.Locale;
 import java.util.function.Supplier;
 
 import static com.github.enerccio.llmc.extensions.prompthistory.PromptHistoryLocalization.*;
@@ -19,6 +24,9 @@ import static com.github.enerccio.llmc.extensions.prompthistory.PromptHistoryLoc
  * state and the duration of each, and under it what was sent, what the model thought and what it answered for the one selected. A
  * request that still runs is in the list and its answer grows as the model writes it. The requests are unpacked here, when they are
  * shown (the request is a stable section: unpacked once per entry).
+ * <p>
+ * The dates are written in the locale of the user's language (the one the platform gives the page) and in the time zone of the
+ * browser, in the server's while the browser has not told its own.
  */
 final class PromptHistoryDialog {
 
@@ -40,7 +48,8 @@ final class PromptHistoryDialog {
             HistoryStore found = history.get();
             return found == null ? NONE : found;
         };
-        DateTimeFormatter dates = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM).withZone(ZoneId.systemDefault());
+        UI ui = UI.getCurrent();
+        DateTimeFormatter dates = dates(ui == null ? null : ui.getLocale(), browserTimeZone(ui));
         PromptDescriptor<HistoryEntry> descriptor = PromptDescriptor.<HistoryEntry>titled(T.localized(PROMPT_HISTORY))
                 .column(T.localized(DATE), entry -> dates.format(entry.startedAt()))
                 .growColumn(T.localized(MODEL), PromptHistoryDialog::modelName)
@@ -85,6 +94,34 @@ final class PromptHistoryDialog {
             }
         });
         dialog.open();
+    }
+
+    /**
+     * The format of the dates of the list.
+     *
+     * @param locale   the locale of the user's language; null for the default of the server
+     * @param timeZone the time zone of the browser ({@code Europe/Prague}); null, blank or unknown for the zone of the server
+     */
+    static DateTimeFormatter dates(Locale locale, String timeZone) {
+        ZoneId zone = ZoneId.systemDefault();
+        if (timeZone != null && !timeZone.isBlank()) {
+            try {
+                zone = ZoneId.of(timeZone.strip());
+            } catch (DateTimeException e) {
+                // a zone this Java does not know: the server's
+            }
+        }
+        return DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM).withLocale(locale == null ? Locale.getDefault() : locale)
+                .withZone(zone);
+    }
+
+    /** The time zone the browser told, null when it has not (yet). */
+    private static String browserTimeZone(UI ui) {
+        if (ui == null) {
+            return null;
+        }
+        ExtendedClientDetails details = ui.getPage().getExtendedClientDetails();
+        return details == null ? null : details.getTimeZoneId();
     }
 
     static String formatRequest(List<Message> messages) {
