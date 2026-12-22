@@ -55,5 +55,5 @@ Three things worth knowing:
   of the application always does; any other is refused with an `InferenceException` (bad request) instead of being changed.
 
 ```sh
-mvn package        # target/anthropic-1.5.0.jar, runs the unit tests and the tests against a fake Messages API
+mvn package        # target/anthropic-<version>.jar, runs the unit tests and the tests against a fake Messages API
 ```

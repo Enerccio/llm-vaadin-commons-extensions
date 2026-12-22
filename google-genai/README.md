@@ -18,8 +18,10 @@ models and a token budget (1 024 / 8 192 / 24 576) for the others. A custom effo
 default.
 
 Streaming, stopping, JSON schemas (`infer`), functions the model can call, attachments, limits of shared AIs and usage
-counting work as with the OpenAI-compatible provider. Usage is what Google reports; the counts the application shows are the
-approximate ones of the application. Vertex AI is not supported, only API keys.
+counting work as with the OpenAI-compatible provider. Usage is what Google reports (the thinking tokens count as generated).
+The tokens of the texts and pictures the application shows are counted by Google's `countTokens`: each text or picture is sent
+to Google for it once (the same endpoint and key as the requests; the answers are remembered), and when a count fails the
+application's local estimate is used, for the next minute without asking Google. Vertex AI is not supported, only API keys.
 
 The AIs of the provider stay in the database when the extension is unloaded and work again when it is loaded; while it is not
 loaded, generating with them says to load the extension.
@@ -33,5 +35,5 @@ in the JAR (`Embed-Dependency`, about 14 MB); what the application ships (OkHttp
 used from the application, which the bundle sees first through boot delegation.
 
 ```sh
-mvn package        # target/google-genai-1.4.0.jar, runs the unit tests of the messages, errors and settings
+mvn package        # target/google-genai-<version>.jar, runs the unit tests and the tests against a fake Gemini API
 ```
