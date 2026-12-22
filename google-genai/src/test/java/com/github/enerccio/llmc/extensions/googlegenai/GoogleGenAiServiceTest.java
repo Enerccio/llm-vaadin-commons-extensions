@@ -4,6 +4,8 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.enerccio.llm.commons.domain.model.impl.ExtensionAI;
 import com.github.enerccio.llm.commons.domain.service.AILimitService;
+import com.github.enerccio.llm.commons.domain.service.InferenceException;
+import com.github.enerccio.llm.commons.domain.service.InferenceException.Type;
 import com.github.enerccio.llm.commons.domain.service.InferenceService.*;
 import com.github.enerccio.llm.commons.domain.service.TokenizerService;
 import com.github.enerccio.llm.commons.domain.service.UsageService;
@@ -186,6 +188,19 @@ class GoogleGenAiServiceTest {
         JsonNode request = server.requests.get(0);
         assertEquals("You write fiction.", request.path("systemInstruction").path("parts").get(0).path("text").asText());
         assertEquals("Begin.", request.path("contents").get(0).path("parts").get(0).path("text").asText());
+    }
+
+    @Test
+    void streamThatEndsWithoutAReasonIsAConnectionError() throws Exception {
+        server.stream(text("half of", null));
+        Collector collector = new Collector();
+
+        service.stream(story(), null, collector);
+        collector.await();
+
+        assertEquals("half of", collector.text());
+        assertFalse(collector.completed);
+        assertEquals(Type.CONNECTION, assertInstanceOf(InferenceException.class, collector.error.get()).getType());
     }
 
     // ---- one round

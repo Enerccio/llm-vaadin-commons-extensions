@@ -958,6 +958,11 @@ public class GoogleGenAiInferenceService implements InferenceService, AutoClosea
             return Content.builder().role("model").parts(new ArrayList<>(modelParts)).build();
         }
 
+        /** The answer reached its end: Google said why the model stopped, or why it refused the prompt. */
+        boolean complete() {
+            return finishReason != null || blockReason != null;
+        }
+
         /** The model answered nothing, and not because it had nothing to say: it was stopped. */
         boolean isEmptyAndStopped() {
             if (!received.isEmpty()) {
@@ -1093,7 +1098,10 @@ public class GoogleGenAiInferenceService implements InferenceService, AutoClosea
                     completed = true;
                     closeStream();
                     recordUsage();
-                    if (answer.isEmptyAndStopped()) {
+                    if (!answer.complete()) {
+                        // the connection ended without the end of the answer: what arrived is not a whole answer
+                        fail(run.outcome, new InferenceException(Type.CONNECTION, null, T.localized(THE_CONNECTION_TO_GOOGLE), null));
+                    } else if (answer.isEmptyAndStopped()) {
                         // nothing came and the model was stopped: that is not an empty answer, the user has to know why
                         fail(run.outcome, answer.stopped());
                     } else if (!answer.calls.isEmpty() && functionCaller != null) {

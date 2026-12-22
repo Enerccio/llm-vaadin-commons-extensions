@@ -15,6 +15,7 @@ public class GoogleGenAiLocalization extends PluginLocalizationBundle {
     public static final String THE_MODEL_GAVE_NO_ANSWER = "The model gave no answer (%s)";
     public static final String THE_MODEL_GAVE_NO_ANSWER_THE_RESPONSE = "The model gave no answer (%s): the response size was used up before the first word, raise it or lower the reasoning effort";
     public static final String THE_MODEL_GAVE_NO_ANSWER_S_S = "The model gave no answer (%s): %s";
+    public static final String THE_CONNECTION_TO_GOOGLE = "The connection to Google ended before the answer was complete";
     public static final String THE_KEY_OF_GOOGLE_AI = "The key of Google AI Studio (aistudio.google.com/apikey)";
     public static final String OPTIONAL_EMPTY_USES_GOOGLES = "Optional. Empty uses Google's API, set it to go through a proxy.";
     public static final String TURN_OFF_THE_SAFETY_FILTERS = "Turn off the safety filters";
@@ -69,6 +70,14 @@ public class GoogleGenAiLocalization extends PluginLocalizationBundle {
         de(THE_MODEL_GAVE_NO_ANSWER_S_S, "Das Modell hat nicht geantwortet (%s): %s");
         ko(THE_MODEL_GAVE_NO_ANSWER_S_S, "모델이 응답하지 않았습니다 (%s): %s");
         it(THE_MODEL_GAVE_NO_ANSWER_S_S, "Il modello non ha dato risposta (%s): %s");
+
+        ja(THE_CONNECTION_TO_GOOGLE, "回答が完了する前にGoogleとの接続が終了しました");
+        zh(THE_CONNECTION_TO_GOOGLE, "在回答完成之前，与 Google 的连接已结束");
+        fr(THE_CONNECTION_TO_GOOGLE, "La connexion à Google s'est terminée avant que la réponse soit complète");
+        es(THE_CONNECTION_TO_GOOGLE, "La conexión con Google terminó antes de que la respuesta estuviera completa");
+        de(THE_CONNECTION_TO_GOOGLE, "Die Verbindung zu Google wurde beendet, bevor die Antwort vollständig war");
+        ko(THE_CONNECTION_TO_GOOGLE, "응답이 완료되기 전에 Google과의 연결이 끊어졌습니다");
+        it(THE_CONNECTION_TO_GOOGLE, "La connessione a Google si è interrotta prima che la risposta fosse completa");
 
         ja(THE_KEY_OF_GOOGLE_AI, "Google AI Studioのキー（aistudio.google.com/apikey）");
         zh(THE_KEY_OF_GOOGLE_AI, "Google AI Studio 的密钥（aistudio.google.com/apikey）");
