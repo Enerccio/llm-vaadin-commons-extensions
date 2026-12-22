@@ -20,6 +20,7 @@ All notable changes to these extensions are documented in this file. The format 
 
 ### Changed
 
+- German texts address the user with "du" everywhere.
 - Built against llm-vaadin-commons 1.1.0.
 
 ### Fixed

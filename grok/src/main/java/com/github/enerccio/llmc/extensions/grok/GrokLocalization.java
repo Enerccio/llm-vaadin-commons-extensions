@@ -86,7 +86,7 @@ public class GrokLocalization extends PluginLocalizationBundle {
         zh(OPTIONAL_EMPTY_USES_XAIS, "可选。留空则使用 xAI 的 API（https://api.x.ai/v1），设置后可通过代理访问。");
         fr(OPTIONAL_EMPTY_USES_XAIS, "Facultatif. Vide, l'API de xAI (https://api.x.ai/v1) est utilisée, renseignez-le pour passer par un proxy.");
         es(OPTIONAL_EMPTY_USES_XAIS, "Opcional. Vacío usa la API de xAI (https://api.x.ai/v1), indíquelo para pasar por un proxy.");
-        de(OPTIONAL_EMPTY_USES_XAIS, "Optional. Leer wird die API von xAI (https://api.x.ai/v1) verwendet, setzen Sie es, um über einen Proxy zu gehen.");
+        de(OPTIONAL_EMPTY_USES_XAIS, "Optional. Leer wird die API von xAI (https://api.x.ai/v1) verwendet, setze es, um über einen Proxy zu gehen.");
         ko(OPTIONAL_EMPTY_USES_XAIS, "선택 사항. 비워 두면 xAI의 API(https://api.x.ai/v1)를 사용하며, 프록시를 거치려면 설정하세요.");
         it(OPTIONAL_EMPTY_USES_XAIS, "Facoltativo. Vuoto usa l'API di xAI (https://api.x.ai/v1), impostalo per passare da un proxy.");
 
