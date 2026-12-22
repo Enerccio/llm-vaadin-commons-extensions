@@ -14,7 +14,7 @@ import java.util.function.UnaryOperator;
  * @param model          the model, e.g. {@code gemini-2.5-flash} (without the {@code models/} prefix)
  * @param baseUrl        another endpoint (a proxy), empty for Google's
  * @param timeoutSeconds how long to wait for the first text and between chunks
- * @param maxRetries     retries after 429 / 5xx / connection errors
+ * @param maxRetries     retries after 429 / 5xx / connection errors, 0 to {@value #MOST_RETRIES}
  * @param safetyOff      switch off the adjustable safety filters of Gemini
  */
 record GoogleGenAiSettings(String apiKey, String model, String baseUrl, int timeoutSeconds, int maxRetries,
@@ -29,6 +29,8 @@ record GoogleGenAiSettings(String apiKey, String model, String baseUrl, int time
 
     static final int DEFAULT_TIMEOUT_SECONDS = 300;
     static final int DEFAULT_MAX_RETRIES = 2;
+    /** The most retries a request gets, whatever is stored. */
+    static final int MOST_RETRIES = 10;
 
     /**
      * @param reveal decrypts the stored API key
@@ -43,7 +45,7 @@ record GoogleGenAiSettings(String apiKey, String model, String baseUrl, int time
                 normalizeModel(string(settings, MODEL)),
                 StringUtils.trimToEmpty(string(settings, BASE_URL)),
                 timeout > 0 ? timeout : DEFAULT_TIMEOUT_SECONDS,
-                Math.max(0, retries),
+                Math.clamp(retries, 0, MOST_RETRIES),
                 settings.has(SAFETY_OFF) && settings.get(SAFETY_OFF).isJsonPrimitive() && settings.get(SAFETY_OFF).getAsBoolean());
     }
 

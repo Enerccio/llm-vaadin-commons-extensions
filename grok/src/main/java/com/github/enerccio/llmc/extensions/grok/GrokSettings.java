@@ -16,7 +16,7 @@ import java.util.regex.Pattern;
  * @param model          the model, e.g. {@code grok-4}
  * @param baseUrl        another endpoint (a proxy), empty for xAI's ({@value #DEFAULT_BASE_URL})
  * @param timeoutSeconds how long to wait for the first text and between chunks
- * @param maxRetries     retries after 429 / 5xx / connection errors
+ * @param maxRetries     retries after 429 / 5xx / connection errors, 0 to {@value #MOST_RETRIES}
  * @param effortMode     whether {@code reasoning_effort} is sent
  */
 record GrokSettings(String apiKey, String model, String baseUrl, int timeoutSeconds, int maxRetries, EffortMode effortMode) {
@@ -44,6 +44,8 @@ record GrokSettings(String apiKey, String model, String baseUrl, int timeoutSeco
     static final String DEFAULT_BASE_URL = "https://api.x.ai/v1";
     static final int DEFAULT_TIMEOUT_SECONDS = 300;
     static final int DEFAULT_MAX_RETRIES = 2;
+    /** The most retries a request gets, whatever is stored. */
+    static final int MOST_RETRIES = 10;
 
     private static final Pattern TAKES_EFFORT = Pattern.compile("^grok-3-mini.*$");
 
@@ -60,7 +62,7 @@ record GrokSettings(String apiKey, String model, String baseUrl, int timeoutSeco
                 StringUtils.trimToEmpty(string(settings, MODEL)),
                 StringUtils.trimToEmpty(string(settings, BASE_URL)),
                 timeout > 0 ? timeout : DEFAULT_TIMEOUT_SECONDS,
-                Math.max(0, retries),
+                Math.clamp(retries, 0, MOST_RETRIES),
                 EffortMode.of(string(settings, EFFORT_MODE)));
     }
 

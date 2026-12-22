@@ -110,7 +110,7 @@ public class AnthropicForm implements ExtensionAIForm {
 
         retriesField = new IntegerField(loc.getValue(L.LABEL_MAX_RETRIES));
         retriesField.setMin(0);
-        retriesField.setMax(10);
+        retriesField.setMax(AnthropicSettings.MOST_RETRIES);
         retriesField.setStepButtonsVisible(true);
         retriesField.setHelperText(loc.getValue(L.HELP_AI_MAX_RETRIES));
         retriesField.setWidthFull();
@@ -175,7 +175,8 @@ public class AnthropicForm implements ExtensionAIForm {
             return false;
         }
         return timeoutField.getValue() != null && timeoutField.getValue() > 0
-                && retriesField.getValue() != null && retriesField.getValue() >= 0;
+                && retriesField.getValue() != null && retriesField.getValue() >= 0
+                && retriesField.getValue() <= AnthropicSettings.MOST_RETRIES;
     }
 
     @Override

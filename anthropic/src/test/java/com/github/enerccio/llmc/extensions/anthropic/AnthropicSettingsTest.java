@@ -76,4 +76,14 @@ class AnthropicSettingsTest {
         assertEquals(AnthropicSettings.DEFAULT_TIMEOUT_SECONDS, settings.timeoutSeconds());
         assertEquals(AnthropicSettings.DEFAULT_MAX_RETRIES, settings.maxRetries());
     }
+
+    @Test
+    void retriesStayBetweenNoneAndTheMost() {
+        ExtensionAI ai = ai();
+        ai.getSettings().addProperty("maxRetries", 1000000);
+        assertEquals(AnthropicSettings.MOST_RETRIES, AnthropicSettings.of(ai, key -> key).maxRetries());
+
+        ai.getSettings().addProperty("maxRetries", -3);
+        assertEquals(0, AnthropicSettings.of(ai, key -> key).maxRetries());
+    }
 }

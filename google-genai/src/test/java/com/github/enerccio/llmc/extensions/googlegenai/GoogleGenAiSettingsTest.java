@@ -67,4 +67,14 @@ class GoogleGenAiSettingsTest {
         assertEquals(GoogleGenAiSettings.DEFAULT_TIMEOUT_SECONDS, settings.timeoutSeconds());
         assertEquals(GoogleGenAiSettings.DEFAULT_MAX_RETRIES, settings.maxRetries());
     }
+
+    @Test
+    void retriesStayBetweenNoneAndTheMost() {
+        ExtensionAI ai = ai();
+        ai.getSettings().addProperty("maxRetries", 1000000);
+        assertEquals(GoogleGenAiSettings.MOST_RETRIES, GoogleGenAiSettings.of(ai, key -> key).maxRetries());
+
+        ai.getSettings().addProperty("maxRetries", -3);
+        assertEquals(0, GoogleGenAiSettings.of(ai, key -> key).maxRetries());
+    }
 }

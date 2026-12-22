@@ -76,4 +76,14 @@ class GrokSettingsTest {
         ai.getSettings().addProperty("reasoningEffortMode", "NEVER");
         assertFalse(GrokSettings.of(ai, k -> k).sendsEffort());
     }
+
+    @Test
+    void retriesStayBetweenNoneAndTheMost() {
+        ExtensionAI ai = ai();
+        ai.getSettings().addProperty("maxRetries", 1000000);
+        assertEquals(GrokSettings.MOST_RETRIES, GrokSettings.of(ai, key -> key).maxRetries());
+
+        ai.getSettings().addProperty("maxRetries", -3);
+        assertEquals(0, GrokSettings.of(ai, key -> key).maxRetries());
+    }
 }
