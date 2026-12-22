@@ -20,10 +20,15 @@ final class HistoryStore {
 
     private final Deque<HistoryEntry> entries = new ArrayDeque<>();
     private final List<Runnable> listeners = new CopyOnWriteArrayList<>();
+    private final List<Runnable> closers = new CopyOnWriteArrayList<>();
     private final AtomicLong lastNotified = new AtomicLong();
+    private volatile boolean disposed;
 
     void add(HistoryEntry entry) {
         synchronized (entries) {
+            if (disposed) {
+                return;
+            }
             entries.addFirst(entry);
             while (entries.size() > LIMIT) {
                 entries.pollLast();
@@ -55,6 +60,44 @@ final class HistoryStore {
 
     void removeListener(Runnable listener) {
         listeners.remove(listener);
+    }
+
+    /** A dialog that shows this store asks to be closed when the store is given up ({@link #dispose()}). */
+    void addCloser(Runnable closer) {
+        closers.add(closer);
+        if (disposed) {
+            closers.remove(closer);
+            closer.run();
+        }
+    }
+
+    void removeCloser(Runnable closer) {
+        closers.remove(closer);
+    }
+
+    /**
+     * The store is given up (its run is no longer kept, or the extension is unloaded): it is emptied, takes nothing more and
+     * the dialogs that show it are closed. A request that still runs writes into its entry, which nobody lists.
+     */
+    void dispose() {
+        disposed = true;
+        synchronized (entries) {
+            entries.clear();
+        }
+        listeners.clear();
+        List<Runnable> toClose = new ArrayList<>(closers);
+        closers.clear();
+        for (Runnable closer : toClose) {
+            try {
+                closer.run();
+            } catch (RuntimeException e) {
+                // a dialog of a page that is gone
+            }
+        }
+    }
+
+    boolean disposed() {
+        return disposed;
     }
 
     void changed() {

@@ -10,6 +10,7 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
 import java.util.List;
+import java.util.function.Supplier;
 
 import static com.github.enerccio.llmc.extensions.prompthistory.PromptHistoryLocalization.*;
 
@@ -24,7 +25,21 @@ final class PromptHistoryDialog {
     private PromptHistoryDialog() {
     }
 
-    static void open(HistoryStore store) {
+    private static final HistoryStore NONE = new HistoryStore();
+
+    static {
+        NONE.dispose();
+    }
+
+    /**
+     * @param history the store to show, asked again at every refresh; null while there is none (a run of an agent that has sent no
+     *                request yet), which shows an empty list
+     */
+    static void open(Supplier<HistoryStore> history) {
+        Supplier<HistoryStore> current = () -> {
+            HistoryStore found = history.get();
+            return found == null ? NONE : found;
+        };
         DateTimeFormatter dates = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM).withZone(ZoneId.systemDefault());
         PromptDescriptor<HistoryEntry> descriptor = PromptDescriptor.<HistoryEntry>titled(T.localized(PROMPT_HISTORY))
                 .column(T.localized(DATE), entry -> dates.format(entry.startedAt()))
@@ -41,14 +56,34 @@ final class PromptHistoryDialog {
                 // the answer is what one comes for after picking a request
                 .selected(2)
                 .emptyText(T.localized(NO_REQUESTS_YET));
-        PromptViewerDialog<HistoryEntry> dialog = new PromptViewerDialog<>(descriptor, store::entries);
+        PromptViewerDialog<HistoryEntry> dialog = new PromptViewerDialog<>(descriptor, () -> current.get().entries());
         dialog.getFooter().add(new Button(T.localized(REFRESH), event -> dialog.refresh()),
-                new Button(T.localized(CLEAR), event -> store.clear()),
+                new Button(T.localized(CLEAR), event -> {
+                    current.get().clear();
+                    dialog.refresh();
+                }),
                 new Button(T.localized(CLOSE), event -> dialog.close()));
-        // told when a request starts, writes or ends, from the thread of the request
+        // told when a request starts, writes or ends, from the thread of the request; closed when the store is given up (the
+        // extension is unloaded), so the dialog keeps the store only while it is open
         Runnable changed = dialog::refreshFromAnyThread;
-        dialog.addAttachListener(event -> store.addListener(changed));
-        dialog.addDetachListener(event -> store.removeListener(changed));
+        Runnable close = () -> dialog.getUI().ifPresent(owner -> owner.access(dialog::close));
+        HistoryStore[] listened = new HistoryStore[1];
+        dialog.addAttachListener(event -> {
+            HistoryStore found = history.get();
+            // nothing to hear from while there is no history: Refresh looks for it again
+            if (found != null && !found.disposed()) {
+                listened[0] = found;
+                found.addListener(changed);
+                found.addCloser(close);
+            }
+        });
+        dialog.addDetachListener(event -> {
+            if (listened[0] != null) {
+                listened[0].removeListener(changed);
+                listened[0].removeCloser(close);
+                listened[0] = null;
+            }
+        });
         dialog.open();
     }
 

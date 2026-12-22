@@ -24,7 +24,7 @@ import com.github.enerccio.llm.commons.extensions.ExtensionService;
  * dialog opened from the panel this extension adds to the user's settings ({@link UserExtensionContainer}). The requests come
  * from an {@link InferenceListener} installed with {@link InferenceSession#addListener}; the history is in the plugin data of
  * the {@link SessionPoint}, in memory only, packed. The requests of an agent are kept per run (its session is made up again at
- * every turn) and shown by the action this extension adds for the agent scope ({@link InferenceScopeActions}), a button where
+ * every turn; the few runs that sent a request last, of all users, while the extension is loaded) and shown by the action this extension adds for the agent scope ({@link InferenceScopeActions}), a button where
  * the application shows the run.
  */
 @Configurable
@@ -62,7 +62,8 @@ public class PromptHistoryExtension implements ApplicationExtension {
         scopeActions.register(bundle.getSymbolicName(), new InferenceScopeActions.Action(AGENT_ACTION, Set.of(InferenceSession.AGENT),
                 loc -> T.localized(PROMPT_HISTORY), Solid.CLOCK_ROTATE_LEFT::create,
                 // the run is the one on screen at the moment of the click
-                scope -> PromptHistoryDialog.open(histories.ofAgentRun(scope.scope()))));
+                // and only looked at: a run that sent no request gets no history here
+                scope -> PromptHistoryDialog.open(() -> histories.agentRun(scope.scope()))));
         log.info("Prompt History loaded");
     }
 
@@ -75,6 +76,8 @@ public class PromptHistoryExtension implements ApplicationExtension {
         // the open settings and consoles drop the panel and the button themselves
         userExtensions.unregister(SETTINGS_PANEL);
         scopeActions.unregister(AGENT_ACTION);
+        // the plugin data of a session outlives the extension: no store (a class of this bundle) stays in one
+        histories.dispose();
         log.info("Prompt History unloaded");
     }
 
@@ -89,7 +92,7 @@ public class PromptHistoryExtension implements ApplicationExtension {
             store = histories.ofAgentRun(request.scope());
         } else {
             try {
-                store = PromptHistory.of(sessionPoint);
+                store = histories.of(sessionPoint);
             } catch (Exception e) {
                 // a thread that belongs to no session (a background job): there is nobody to show the history to
                 log.debug("The request has no session: {}", e.getMessage());
@@ -117,7 +120,8 @@ public class PromptHistoryExtension implements ApplicationExtension {
         // the history is looked up when the button is pressed, on the request thread of the user
         Button show = new Button(T.localized(SHOW_PROMPT_HISTORY), event -> {
             try {
-                PromptHistoryDialog.open(PromptHistory.of(sessionPoint));
+                HistoryStore store = histories.of(sessionPoint);
+                PromptHistoryDialog.open(() -> store);
             } catch (Exception e) {
                 log.warn("Failed to open the prompt history: {}", e.getMessage(), e);
             }
