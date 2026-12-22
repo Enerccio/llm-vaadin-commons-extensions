@@ -361,7 +361,7 @@ public class PlaceIndex {
     /**
      * The place a text names: coordinates {@code lat, lon}, or a name, which may be followed by the country or the province
      * after a comma ({@code Paris, France}). Of several places of the name the best match, then the biggest, is taken; the
-     * answer says which it was.
+     * answer says which it was. A name of punctuation only is no place.
      *
      * @throws IllegalArgumentException when there is no such place or the coordinates are out of range
      */
@@ -389,7 +389,8 @@ public class PlaceIndex {
         String country = qualifier == null ? null : countryNames.get(qualifier);
         Entry best = null;
         int bestScore = 0;
-        for (Entry e : entries) {
+        // a name with no letter or digit (punctuation only) names no place
+        for (Entry e : q.isEmpty() ? List.<Entry>of() : entries) {
             if (country != null && !e.place.isIn(country)
                     || country == null && qualifier != null && !qualifier.equals(norm(e.place.within()))) {
                 continue;

@@ -176,6 +176,12 @@ class PlaceIndexTest {
         assertThrows(IllegalArgumentException.class, () -> index.resolve("Paris, Canada"));
         assertThrows(IllegalArgumentException.class, () -> index.resolve("Atlantis"));
         assertThrows(IllegalArgumentException.class, () -> index.resolve(" "));
+        // punctuation only is no name: not found like an unknown place, never the biggest place of the data
+        IllegalArgumentException unknown = assertThrows(IllegalArgumentException.class, () -> index.resolve("???"));
+        assertTrue(unknown.getMessage().startsWith("Cannot find a place '???'"), unknown.getMessage());
+        assertThrows(IllegalArgumentException.class, () -> index.resolve("?, France"));
+        assertThrows(IllegalArgumentException.class, () -> index.distance("?", "Paris"));
+        assertThrows(IllegalArgumentException.class, () -> index.near("--", 100, null, 5));
     }
 
     @Test
