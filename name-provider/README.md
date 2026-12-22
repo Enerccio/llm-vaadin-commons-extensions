@@ -53,15 +53,27 @@ The names are in `src/main/resources/name-lists.json` (committed, about 110 KB):
 {"categories": [{"title": "Japan - Surnames", "names": [["Satō", "佐藤"], ["Suzuki", "鈴木"]]}]}
 ```
 
-Every name is an array of the romanized name and the original one (the same for a name written in Latin script). The
-file is written by the build step (`exec-maven-plugin`, phase `generate-resources`, running
-`src/build/ImportPopularNames.java`), which clones the
+Every name is an array of the romanized name and the original one (the same for a name written in Latin script). A
+normal build packs the committed file as it is and needs no network.
+
+### Importing the names
+
+For developers, to bring the file up to date with the dataset:
+
+```sh
+mvn package -pl name-provider -Pimport-names
+```
+
+The profile `import-names` binds the import (`exec-maven-plugin`, execution `import-popular-names`, running
+`src/build/ImportPopularNames.java`) to the phase `generate-resources`; without it the phase is `none`
+(`names.import.phase`). The import clones the
 [popular names by country dataset](https://github.com/sigpwned/popular-names-by-country-dataset) (CC0) into
-`target/popular-names` (once, an existing clone is not pulled again; `mvn clean` or deleting it fetches the data anew)
-and reads `common-surnames-by-country.csv` and `common-forenames-by-country.csv`. Of the columns only `Country`,
-`Localized Name` (the original) and `Romanized Name` are used. A row without a romanized name is dropped, a row without
-an original name takes the romanized one, a pair is kept once per category, and the names stay in the order of the file
-(the most popular first). Without git or network the committed file is left as it is.
+`target/popular-names` (once, an existing clone is not pulled again; `mvn clean` or deleting it fetches the data anew),
+reads `common-surnames-by-country.csv` and `common-forenames-by-country.csv` and writes `name-lists.json` anew: review
+the difference and commit it. Of the columns only `Country`, `Localized Name` (the original) and `Romanized Name` are
+used. A row without a romanized name is dropped, a row without an original name takes the romanized one, a pair is kept
+once per category, and the names stay in the order of the file (the most popular first). Without git or network the
+committed file is left as it is.
 
 ## For developers
 

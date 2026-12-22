@@ -20,6 +20,9 @@
         <maven.compiler.target>25</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <vaadin.version>25.2.3</vaadin.version>
+        <!-- "none" = the import of the dataset (clone + name-lists.json) is not part of the build; the profile
+             import-names (mvn package -Pimport-names) binds it to generate-resources -->
+        <names.import.phase>none</names.import.phase>
     </properties>
 
     <dependencies>
@@ -70,18 +73,28 @@
         </dependency>
     </dependencies>
 
+    <profiles>
+        <profile>
+            <id>import-names</id>
+            <properties>
+                <names.import.phase>generate-resources</names.import.phase>
+            </properties>
+        </profile>
+    </profiles>
+
     <build>
         <plugins>
             <plugin>
-                <!-- Import: clones the popular names by country dataset (once, into target) and writes the lists of
-                     names into src/main/resources/name-lists.json (in git); without network the file is kept as it is -->
+                <!-- Import, only with -Pimport-names: clones the popular names by country dataset (once, into target)
+                     and writes the lists of names into src/main/resources/name-lists.json (in git); without network the
+                     file is kept as it is. A normal build does not touch the file and needs no network -->
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>exec-maven-plugin</artifactId>
                 <version>3.6.3</version>
                 <executions>
                     <execution>
                         <id>import-popular-names</id>
-                        <phase>generate-resources</phase>
+                        <phase>${names.import.phase}</phase>
                         <goals>
                             <goal>exec</goal>
                         </goals>
