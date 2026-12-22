@@ -10,7 +10,7 @@ All notable changes to these extensions are documented in this file. The format 
 
 - `chinese-localization`: the Chinese texts of the new features of llm-vaadin-commons: the custom reasoning effort, allowing
   an MCP client, the login of clients (device login, pairing a device, API access), the card arbiter of a GPU, the pause
-  of a run and the webhooks.
+  of a run, the webhooks and the permission Web search.
 - `anthropic`, `google-genai`, `grok`: the custom reasoning effort (`ReasoningEffort.CUSTOM`, a text for OpenAI-compatible
   models) leaves the effort to the model: Gemini thinks at its default (thoughts shown), Grok gets no effort, a Claude
   model with a thinking budget gets the middle budget (8192 tokens), an adaptive one no effort.
@@ -22,6 +22,12 @@ All notable changes to these extensions are documented in this file. The format 
 
 - German texts address the user with "du" everywhere.
 - Built against llm-vaadin-commons 1.1.0.
+- `name-provider`: the import of the names dataset is no part of a normal build, which packs the committed
+  `name-lists.json` without network; `mvn package -pl name-provider -Pimport-names` runs it.
+- `prompt-history`: the dates of the dialog are in the format of the user's language and the time zone of the browser.
+- `prompt-history`: the histories of agent runs are those of the 10 runs that sent a request last; the button of a run
+  without a history shows an empty list.
+- `anthropic`, `google-genai`, `grok`: the retries are limited to 0 to 10, in stored settings and in the form.
 
 ### Fixed
 
@@ -34,6 +40,24 @@ All notable changes to these extensions are documented in this file. The format 
   that sends thinking blocks back now asks the API to drop the blocks bound to another conversation
   (`block_binding.prefix_mismatch_behavior: drop_block`, beta `thinking-binding-controls-2026-08-01`), and a request
   that does not think leaves the kept blocks out.
+- `anthropic`, `google-genai`: a round that has to answer in text (`round(..., noFunctionCalls)`) was sent without the
+  definitions of the functions, so the cached prompt of the run was lost. The request now keeps them and forbids the
+  calls (tool choice `none`, function calling mode `NONE`).
+- `google-genai`: a conversation whose calls carry what another provider kept as their signature failed before it was
+  sent; such a call now counts as one without a thought signature.
+- `google-genai`: a stream that ended without a finish reason counted as a complete answer; it is the connection error.
+- `anthropic`, `google-genai`, `grok`: an answer that was stopped after reasoning only (no text, no call) was an empty
+  answer; it is the error "The model gave no answer" with the reason.
+- `anthropic`: a call the model did not name went back to the model under another id than its result.
+- `google-genai`: a request stopped just before its HTTP call started was still sent.
+- `grok`: the result of a call that has no content was left out; it is sent with an empty text.
+- `prompt-history`: an unloaded or updated extension left its histories in the sessions of the logged-in users.
+  Unloading now takes them out and closes the open dialogs.
+- `prompt-history`: opening the history of runs that had sent no request dropped the histories of other runs.
+- `name-generator`: a provider of categories kept a chain for every title it ever returned, and two users with the same
+  title and other words retrained it at every call. A provider now keeps the 64 chains used last, by title and words.
+- `place-provider`: a place name of punctuation only (`?`) was answered with the most important place of the data; it
+  is now not found.
 
 ## [2.0.0] - 2026-11-29
 
