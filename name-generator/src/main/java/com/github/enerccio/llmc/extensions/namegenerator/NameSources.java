@@ -21,6 +21,13 @@ final class NameSources {
     /** The order of the chain trained from the words of an extension, when it does not say. */
     static final int DEFAULT_ORDER = 2;
 
+    /** How many chains one provider of categories keeps trained (the ones used last). */
+    static final int MAX_PROVIDER_CHAINS = 64;
+
+    /** A chain of a provider: the title (lower case) and the words it was trained on. */
+    private record ChainKey(String title, List<String> words) {
+    }
+
     private static final int ALIVE = Bundle.STARTING | Bundle.ACTIVE;
 
     private abstract static class Source {
@@ -51,13 +58,27 @@ final class NameSources {
         private List<String> trained = List.of();
         private NameTables tables;
 
-        synchronized List<String> generate(String title, Collection<String> given, int order, Integer minLength, Integer maxLength,
-                                           Integer min, Integer max, RandomGenerator random, int count, String ownerName) {
+        /**
+         * The words a chain is trained on, in the form that tells two sets of words apart.
+         *
+         * @throws IllegalStateException when no word is usable
+         */
+        static List<String> normalized(String title, Collection<String> given, String ownerName) {
             List<String> normalized = given == null ? List.of() : given.stream().map(NameTables::normalize).filter(Objects::nonNull)
                     .distinct().sorted().toList();
             if (normalized.isEmpty()) {
                 throw new IllegalStateException("The category " + title + " of " + ownerName + " has no words to make names from");
             }
+            return normalized;
+        }
+
+        List<String> generate(String title, Collection<String> given, int order, Integer minLength, Integer maxLength,
+                              Integer min, Integer max, RandomGenerator random, int count, String ownerName) {
+            return generateNormalized(title, normalized(title, given, ownerName), order, minLength, maxLength, min, max, random, count);
+        }
+
+        synchronized List<String> generateNormalized(String title, List<String> normalized, int order, Integer minLength, Integer maxLength,
+                                                     Integer min, Integer max, RandomGenerator random, int count) {
             if (tables == null || !normalized.equals(trained)) {
                 tables = new NameTables(List.of(NameTables.train(title, normalized, order, minLength, maxLength)));
                 trained = normalized;
@@ -97,13 +118,20 @@ final class NameSources {
     /**
      * Categories that an extension answers for at the moment they are asked about, on the thread of the caller. The provider decides what
      * exists <i>for this caller</i> (the languages of the user whose session the thread has), so one registration serves every user and nobody
-     * sees the categories of another. Its chains are kept by title.
+     * sees the categories of another. Its chains are kept by title and words, the {@link #MAX_PROVIDER_CHAINS} used last: two callers with
+     * the same title and other words have a chain each, and a title the provider no longer answers with is forgotten when newer ones need the
+     * room.
      */
     private static final class Provider {
         final Bundle owner;
         final String key;
         final Supplier<? extends Map<String, ? extends Collection<String>>> categories;
-        final Map<String, Trained> chains = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+        final Map<ChainKey, Trained> chains = new LinkedHashMap<>(16, 0.75f, true) {
+            @Override
+            protected boolean removeEldestEntry(Map.Entry<ChainKey, Trained> eldest) {
+                return size() > MAX_PROVIDER_CHAINS;
+            }
+        };
 
         Provider(Bundle owner, String key, Supplier<? extends Map<String, ? extends Collection<String>>> categories) {
             this.owner = owner;
@@ -138,11 +166,18 @@ final class NameSources {
         }
 
         List<String> generate(String title, Collection<String> words, int count, Integer min, Integer max, RandomGenerator random) {
+            List<String> normalized = Trained.normalized(title, words, ownerName());
             Trained chain;
             synchronized (chains) {
-                chain = chains.computeIfAbsent(title, _ -> new Trained());
+                chain = chains.computeIfAbsent(new ChainKey(title.toLowerCase(Locale.ROOT), normalized), _ -> new Trained());
             }
-            return chain.generate(title, words, DEFAULT_ORDER, null, null, min, max, random, count, ownerName());
+            return chain.generateNormalized(title, normalized, DEFAULT_ORDER, null, null, min, max, random, count);
+        }
+
+        int chainCount() {
+            synchronized (chains) {
+                return chains.size();
+            }
         }
     }
 
@@ -349,6 +384,11 @@ final class NameSources {
             }
         }
         throw new IllegalArgumentException("Unknown category " + title);
+    }
+
+    /** How many chains the providers keep trained. */
+    synchronized int providerChains() {
+        return providers.values().stream().mapToInt(Provider::chainCount).sum();
     }
 
     private synchronized List<Provider> liveProviders() {

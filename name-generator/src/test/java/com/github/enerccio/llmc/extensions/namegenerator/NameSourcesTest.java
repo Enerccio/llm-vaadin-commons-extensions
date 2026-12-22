@@ -258,4 +258,34 @@ class NameSourcesTest {
         sources.registerProvider(conlang.bundle, "names", () -> Map.of("Conlang - N", List.of("dddd")));
         assertEquals(List.of("Shipped - Male"), catalog.categories(), "a bundle that is not running has no provider");
     }
+
+    @Test
+    void aProviderKeepsOnlyTheChainsUsedLast() {
+        String[] title = {"Conlang - 0"};
+        List<String> words = new ArrayList<>(List.of("drak", "drok"));
+        sources.registerProvider(conlang.bundle, "names", () -> Map.of(title[0], words));
+
+        for (int i = 0; i < NameSources.MAX_PROVIDER_CHAINS * 3; i++) {
+            title[0] = "Conlang - " + i;
+            assertFalse(catalog.generate(title[0], 2, null, null, new Random(15)).isEmpty());
+        }
+
+        assertEquals(NameSources.MAX_PROVIDER_CHAINS, sources.providerChains());
+    }
+
+    @Test
+    void twoCallersWithOneTitleAndOtherWordsHaveAChainEach() {
+        String[] caller = {"anna"};
+        Map<String, List<String>> perUser = Map.of("anna", List.of("aaaa"), "boris", List.of("bbbb"));
+        sources.registerProvider(conlang.bundle, "names", () -> Map.of("Conlang - Places", perUser.get(caller[0])));
+
+        for (int i = 0; i < 5; i++) {
+            caller[0] = "anna";
+            assertEquals(List.of("Aaaa"), catalog.generate("Conlang - Places", 3, null, null, new Random(16)));
+            caller[0] = "boris";
+            assertEquals(List.of("Bbbb"), catalog.generate("conlang - places", 3, null, null, new Random(16)));
+        }
+
+        assertEquals(2, sources.providerChains());
+    }
 }
