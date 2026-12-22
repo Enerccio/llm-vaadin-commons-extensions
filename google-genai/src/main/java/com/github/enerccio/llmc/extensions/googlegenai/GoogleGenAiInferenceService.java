@@ -84,6 +84,9 @@ public class GoogleGenAiInferenceService implements InferenceService, AutoClosea
     // the HTTP calls that are running, by the id of the request they belong to
     private final Map<String, Call> activeCalls = new ConcurrentHashMap<>();
 
+    // the requests whose HTTP call is about to start or running, by their id: the call asks whether its request was cancelled
+    private final Map<String, Run> activeRuns = new ConcurrentHashMap<>();
+
     private static final int COUNT_CACHE_SIZE = 512;
     private static final long COUNT_PAUSE_MILLIS = 60_000;
 
@@ -285,6 +288,7 @@ public class GoogleGenAiInferenceService implements InferenceService, AutoClosea
                     long began = System.nanoTime();
                     GenerateContentResponse response;
                     try (RequestActivity.Registration generating = generating(run)) {
+                        run.expectCall();
                         response = sdk.models.generateContent(model, prepared.contents(), config);
                     }
                     long millis = (System.nanoTime() - began) / 1_000_000;
@@ -378,6 +382,7 @@ public class GoogleGenAiInferenceService implements InferenceService, AutoClosea
                     RequestActivity.Registration generating = generating(run);
                     ResponseStream<GenerateContentResponse> stream;
                     try {
+                        run.expectCall();
                         stream = sdk.models.generateContentStream(model, contents, config);
                     } catch (Throwable e) {
                         generating.close();
@@ -439,6 +444,7 @@ public class GoogleGenAiInferenceService implements InferenceService, AutoClosea
                     }
                     GenerateContentResponse response;
                     try (RequestActivity.Registration generating = generating(run)) {
+                        run.expectCall();
                         response = sdk.models.generateContent(model, contents, config);
                     }
                     Answer answer = new Answer();
@@ -506,8 +512,14 @@ public class GoogleGenAiInferenceService implements InferenceService, AutoClosea
             });
         }
 
+        /** The HTTP call of a round is about to start. */
+        void expectCall() {
+            activeRuns.put(id, this);
+        }
+
         /** The HTTP call of the round is over. */
         void forget() {
+            activeRuns.remove(id);
             activeCalls.remove(id);
         }
 
@@ -522,6 +534,18 @@ public class GoogleGenAiInferenceService implements InferenceService, AutoClosea
             } else {
                 fail(outcome, e);
             }
+        }
+    }
+
+    /**
+     * Keeps the HTTP call of a request so that cancelling the request cancels it. A request that was cancelled before its call
+     * got here (after the last look at its token) is cancelled now: the call fails instead of waiting for the answer.
+     */
+    private void track(String id, Call call) {
+        activeCalls.put(id, call);
+        Run run = activeRuns.get(id);
+        if (run != null && run.token.isCancelled()) {
+            call.cancel();
         }
     }
 
@@ -661,7 +685,7 @@ public class GoogleGenAiInferenceService implements InferenceService, AutoClosea
                         if (id == null) {
                             return chain.proceed(chain.request());
                         }
-                        activeCalls.put(id, chain.call());
+                        track(id, chain.call());
                         return chain.proceed(chain.request().newBuilder().removeHeader(REQUEST_HEADER).build());
                     })
                     .build();

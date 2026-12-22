@@ -4,6 +4,8 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.enerccio.llm.commons.domain.model.impl.ExtensionAI;
 import com.github.enerccio.llm.commons.domain.service.AILimitService;
+import com.github.enerccio.llm.commons.domain.service.CancellationToken;
+import com.github.enerccio.llm.commons.domain.service.RequestActivity;
 import com.github.enerccio.llm.commons.domain.service.InferenceException;
 import com.github.enerccio.llm.commons.domain.service.InferenceException.Type;
 import com.github.enerccio.llm.commons.domain.service.InferenceService.*;
@@ -233,6 +235,35 @@ class GoogleGenAiServiceTest {
         JsonNode request = server.requests.get(0);
         assertEquals("lookup", request.path("tools").get(0).path("functionDeclarations").get(0).path("name").asText());
         assertEquals("NONE", request.path("toolConfig").path("functionCallingConfig").path("mode").asText());
+    }
+
+    @Test
+    void aRequestThatIsStoppedJustBeforeItsHttpCallSendsNothing() throws Exception {
+        server.reply(text("too late", "STOP"));
+        AtomicReference<CancellationToken> token = new AtomicReference<>();
+        CountDownLatch started = new CountDownLatch(1);
+        // told between the last look at the token and the HTTP call: the user stops the request right there
+        RequestActivity stopping = contextId -> {
+            try {
+                assertTrue(started.await(WAIT_SECONDS, TimeUnit.SECONDS));
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            token.get().cancel();
+            return RequestActivity.NONE;
+        };
+        java.lang.reflect.Field tracker = GoogleGenAiInferenceService.class.getDeclaredField("activityTracker");
+        tracker.setAccessible(true);
+        tracker.set(service, stopping);
+        RoundCollector collector = new RoundCollector();
+
+        token.set(service.round(story(), null, null, collector));
+        started.countDown();
+        collector.await();
+
+        assertTrue(collector.cancelled);
+        assertNull(collector.error.get());
+        assertTrue(server.requests.isEmpty(), "the call was cancelled before it was sent");
     }
 
     @Test
