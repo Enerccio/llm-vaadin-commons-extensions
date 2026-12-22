@@ -963,9 +963,12 @@ public class GoogleGenAiInferenceService implements InferenceService, AutoClosea
             return finishReason != null || blockReason != null;
         }
 
-        /** The model answered nothing, and not because it had nothing to say: it was stopped. */
+        /**
+         * The model answered nothing (no text and no call; what it thought is no answer), and not because it had nothing to say:
+         * it was stopped.
+         */
         boolean isEmptyAndStopped() {
-            if (!received.isEmpty()) {
+            if (!text.isEmpty() || !calls.isEmpty()) {
                 return false;
             }
             return blockReason != null || (finishReason != null && !"STOP".equals(finishReason) && !"FINISH_REASON_UNSPECIFIED".equals(finishReason));

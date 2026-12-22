@@ -308,6 +308,23 @@ class AnthropicServiceTest {
     }
 
     @Test
+    void thinkingThatUsedUpTheResponseBeforeAnyTextIsAnErrorWithTheReason() throws Exception {
+        server.stream(messageStart(10, 0), thinking(0, "Let me think about it at length.", "SIG1"), end("max_tokens", 2000));
+        ai.setEnabledReasoning(true);
+        ai.setReasoningEffort(ReasoningEffort.HIGH);
+        Collector collector = new Collector();
+
+        service.stream(story(), null, collector);
+        collector.await();
+
+        assertEquals(List.of("Let me think about it at length."), collector.reasoning);
+        assertFalse(collector.completed, "what the model thought is not an answer");
+        InferenceException error = assertInstanceOf(InferenceException.class, collector.error.get());
+        assertEquals(Type.BAD_REQUEST, error.getType());
+        assertTrue(error.getProviderMessage().contains("max_tokens"));
+    }
+
+    @Test
     void streamThatEndsBeforeTheEndOfTheMessageIsAConnectionError() throws Exception {
         server.stream(messageStart(10, 0), text(0, "half of"));
         Collector collector = new Collector();

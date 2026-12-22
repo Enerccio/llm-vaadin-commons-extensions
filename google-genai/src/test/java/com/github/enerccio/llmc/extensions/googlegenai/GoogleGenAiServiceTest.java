@@ -203,6 +203,21 @@ class GoogleGenAiServiceTest {
         assertEquals(Type.CONNECTION, assertInstanceOf(InferenceException.class, collector.error.get()).getType());
     }
 
+    @Test
+    void thinkingThatUsedUpTheResponseBeforeAnyTextIsAnErrorWithTheReason() throws Exception {
+        server.stream(thought("Let me think about it at length.", null), finish("MAX_TOKENS"));
+        Collector collector = new Collector();
+
+        service.stream(story(), null, collector);
+        collector.await();
+
+        assertEquals(List.of("Let me think about it at length."), collector.reasoning);
+        assertFalse(collector.completed, "what the model thought is not an answer");
+        InferenceException error = assertInstanceOf(InferenceException.class, collector.error.get());
+        assertEquals(Type.BAD_REQUEST, error.getType());
+        assertTrue(error.getProviderMessage().contains("MAX_TOKENS"));
+    }
+
     // ---- one round
 
     @Test

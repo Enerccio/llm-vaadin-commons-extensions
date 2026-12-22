@@ -1017,9 +1017,12 @@ public class AnthropicInferenceService implements InferenceService, AutoCloseabl
             return message == null ? null : message.stopReason().map(StopReason::asString).orElse(null);
         }
 
-        /** The model answered nothing, and not because it had nothing to say: it was stopped. */
+        /**
+         * The model answered nothing (no text and no call; what it thought is no answer), and not because it had nothing to say:
+         * it was stopped.
+         */
         boolean isEmptyAndStopped() {
-            if (!received.isEmpty()) {
+            if (!text.isEmpty() || !calls().isEmpty()) {
                 return false;
             }
             String reason = stopReason();

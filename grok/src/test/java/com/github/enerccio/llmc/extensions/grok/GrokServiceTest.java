@@ -232,6 +232,18 @@ class GrokServiceTest {
     }
 
     @Test
+    void reasoningThatUsedUpTheResponseBeforeAnyTextIsAnError() throws Exception {
+        server.stream(thought("Let me think about it at length."), finish("length"));
+        Collector collector = new Collector();
+
+        service.stream(story(), null, collector);
+        collector.await();
+
+        assertFalse(collector.completed, "what the model thought is not an answer");
+        assertEquals(Type.BAD_REQUEST, assertInstanceOf(InferenceException.class, collector.error.get()).getType());
+    }
+
+    @Test
     void theRequestCanBeStoppedWhileItWaits() throws Exception {
         server.streamThenHang(text("first"));
         Collector collector = new Collector();
