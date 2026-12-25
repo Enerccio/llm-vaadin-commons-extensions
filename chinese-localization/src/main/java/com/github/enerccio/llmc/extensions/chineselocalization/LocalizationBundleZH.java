@@ -357,6 +357,9 @@ public class LocalizationBundleZH extends LocalizationBundleBase {
         setValue(L.LABEL_DELIVERY_CODE, "代码");
         setValue(L.LABEL_DELIVERY_ATTEMPTS, "尝试次数");
         setValue(L.LABEL_DELIVERY_ERROR, "问题");
+        setValue(L.LABEL_NEW_TEXT_FILE, "新建文本文件");
+        setValue(L.LABEL_FILE_NAME, "文件名");
+        setValue(L.LABEL_CONTENT, "内容");
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "兼容 OpenAI");
         setValue(L.ENUM_PROTOCOL_TYPE_OPEN_CHAT_COMPLETION, "聊天补全");
@@ -595,6 +598,8 @@ public class LocalizationBundleZH extends LocalizationBundleBase {
         setValue(L.MSG_DELETE_WEBHOOK, "删除 Webhook %s？其等待中的事件将不会发送。");
         setValue(L.MSG_NEW_SECRET_CONFIRM, "为 %s 生成新密钥？旧密钥将立即停止签名。");
         setValue(L.MSG_WEBHOOK_HOURS_HINT, "您一天中每天生成一次计划事件的时间。");
+        setValue(L.MSG_NEW_TEXT_FILE_HINT, "文件将放入文件夹 %s。名称中可以包含文件夹，例如 notes/plot.md。");
+        setValue(L.MSG_FILE_EXISTS, "%s 已存在。请选择其他名称。");
         // --- HELP ---
         setValue(L.HELP_BACKUP_SCHEDULE, "分 时 日 月 星期 - 例如：\"0 3 * * *\" 每天 3:00，\"0 */6 * * *\" 每 6 小时，\"30 2 * * 1\" 每周一 2:30。也可使用 @daily、@weekly 和 @monthly。");
         setValue(L.HELP_BACKUP_KEEP, "较旧的定时备份会被删除，0 表示全部保留。手动备份永远不会被删除。");
