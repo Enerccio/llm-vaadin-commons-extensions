@@ -43,6 +43,10 @@ jobs:
           java-version: '25'
           cache: maven
 
+      - name: Install the protocol
+        # the platform depends on it, and it is a POM of its own, not a module of the platform
+        run: mvn -B -ntp -DskipTests install -f llm-vaadin-commons/protocol/pom.xml
+
       - name: Install the platform
         run: mvn -B -ntp -DskipTests install -f llm-vaadin-commons/pom.xml
 
@@ -53,7 +57,10 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: extensions
-          path: '*/target/*.jar'
+          # not the platform's own JARs, which are built in llm-vaadin-commons/
+          path: |
+            */target/*.jar
+            !llm-vaadin-commons/target/*.jar
           if-no-files-found: error
 
       - name: Test reports
