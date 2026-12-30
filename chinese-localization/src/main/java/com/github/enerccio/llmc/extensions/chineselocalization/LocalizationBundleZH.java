@@ -372,6 +372,8 @@ public class LocalizationBundleZH extends LocalizationBundleBase {
         setValue(L.LABEL_MODEL_TO_REPLACE, "要替换的模型");
         setValue(L.LABEL_REPLACE_IT_WITH, "替换为");
         setValue(L.LABEL_EXTENSIONS, "扩展");
+        setValue(L.LABEL_LIMIT_REASONING, "限制推理");
+        setValue(L.LABEL_REASONING_TOKEN_BUDGET, "推理 Token 预算");
 
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "兼容 OpenAI");
@@ -631,6 +633,8 @@ public class LocalizationBundleZH extends LocalizationBundleBase {
         setValue(L.MSG_MODEL_REPLACED, "已在 %d 处替换模型");
         setValue(L.MSG_MODEL_NOT_USED, "所选范围内没有使用该模型，未做任何更改");
         setValue(L.MSG_MODEL_ANSWERS_NOW, "正在回答请求");
+        setValue(L.MSG_REASONING_BUDGET_REQUIRED, "请输入模型可用于推理的 Token 数。");
+        setValue(L.MSG_REASONING_BUDGET_EXCEEDS_RESPONSE, "推理 Token 预算必须小于最大响应 Token 数（%d）：其余部分留给回答。");
 
         // --- HELP ---
         setValue(L.HELP_BACKUP_SCHEDULE, "分 时 日 月 星期 - 例如：\"0 3 * * *\" 每天 3:00，\"0 */6 * * *\" 每 6 小时，\"30 2 * * 1\" 每周一 2:30。也可使用 @daily、@weekly 和 @monthly。");
@@ -688,6 +692,8 @@ public class LocalizationBundleZH extends LocalizationBundleBase {
         setValue(L.HELP_STORAGE_MODE, "托管：上传的文件写入此处，资源文件清理会删除未使用的文件。链接：只读取此处已有的文件，绝不更改或删除。之后无法更改。");
         setValue(L.HELP_REPLACE_MODEL, "在使用第一个模型的所有地方换上另一个模型。协议和最后修改日期保持不变。");
         setValue(L.HELP_REPLACE_MODEL_EXTENSIONS, "扩展设置中选择的模型，以及扩展随你的作品保存的模型。只更改已加载的扩展。");
+        setValue(L.HELP_LIMIT_REASONING, "模型在达到指定的 Token 数后停止推理并写出回答。需要提供商支持（llama.cpp、vLLM、OpenRouter，以及接受预算的 Claude 和 Gemini 模型）；其他提供商会忽略它或拒绝请求。");
+        setValue(L.HELP_REASONING_TOKEN_BUDGET, "推理计入最大响应 Token 数，因此预算必须更小。");
 
         // --- DESC ---
         setValue(L.DESC_TEMPLATE_INSTRUCTIONS, "本轮的指令。");

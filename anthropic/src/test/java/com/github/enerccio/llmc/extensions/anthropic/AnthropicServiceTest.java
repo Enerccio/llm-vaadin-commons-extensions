@@ -295,6 +295,25 @@ class AnthropicServiceTest {
     }
 
     @Test
+    void theReasoningBudgetOfTheAiReplacesTheOneOfTheEffort() throws Exception {
+        ai.getSettings().addProperty("model", "claude-haiku-4-5");
+        service.close();
+        service = newService(ai);
+        server.stream(messageStart(10, 0), text(0, "ok"), end("end_turn", 1));
+        ai.setMaxCompletionTokens(8000);
+        ai.setEnabledReasoning(true);
+        ai.setReasoningEffort(ReasoningEffort.LOW);
+        ai.setReasoningBudgetEnabled(true);
+        ai.setReasoningTokenBudget(3000);
+        Collector collector = new Collector();
+
+        service.stream(story(), null, collector);
+        collector.await();
+
+        assertEquals(3000, server.requests.get(0).path("thinking").path("budget_tokens").asInt());
+    }
+
+    @Test
     void refusalWithoutAnyTextIsAnErrorWithTheReason() throws Exception {
         server.stream(messageStart(10, 0), end("refusal", 0));
         Collector collector = new Collector();

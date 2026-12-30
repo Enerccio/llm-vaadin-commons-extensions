@@ -139,4 +139,9 @@ public class GoogleGenAiFactory implements ExtensionAIFactory {
             service.close();
         }
     }
+
+    @Override
+    public boolean supportsReasoningBudget() {
+        return true;
+    }
 }

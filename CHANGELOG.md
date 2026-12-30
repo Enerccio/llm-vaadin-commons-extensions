@@ -14,6 +14,8 @@ All notable changes to these extensions are documented in this file. The format 
 - `anthropic`, `google-genai`, `grok`: the custom reasoning effort (`ReasoningEffort.CUSTOM`, a text for OpenAI-compatible
   models) leaves the effort to the model: Gemini thinks at its default (thoughts shown), Grok gets no effort, a Claude
   model with a thinking budget gets the middle budget (8192 tokens), an adaptive one no effort.
+- `anthropic`, `google-genai`: the reasoning token budget of the AI (`TokenLimits.reasoningTokens`) replaces the one of the effort, for
+  Claude models with a thinking budget and all Gemini models.
 - `anthropic`: prompt caching. A new setting of the AI, **Prompt caching** (5 minutes, the default also for the AIs that
   exist; 1 hour; off; setting key `promptCache`), asks Anthropic to cache the prompt (`cache_control` of the request,
   automatic caching), so the next request that starts the same way reads that part from the cache.

@@ -1,5 +1,6 @@
 package com.github.enerccio.llmc.extensions.googlegenai;
 
+import com.github.enerccio.llm.commons.domain.collections.ReasoningEffort;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.enerccio.llm.commons.domain.model.impl.ExtensionAI;
@@ -190,6 +191,25 @@ class GoogleGenAiServiceTest {
         JsonNode request = server.requests.get(0);
         assertEquals("You write fiction.", request.path("systemInstruction").path("parts").get(0).path("text").asText());
         assertEquals("Begin.", request.path("contents").get(0).path("parts").get(0).path("text").asText());
+    }
+
+    @Test
+    void theReasoningBudgetIsSentInsteadOfTheEffort() throws Exception {
+        server.stream(text("ok", "STOP"));
+        ai.setMaxCompletionTokens(8000);
+        ai.setEnabledReasoning(true);
+        ai.setReasoningEffort(ReasoningEffort.LOW);
+        ai.setReasoningBudgetEnabled(true);
+        ai.setReasoningTokenBudget(3000);
+        Collector collector = new Collector();
+
+        service.stream(story(), null, collector);
+        collector.await();
+
+        JsonNode thinking = server.requests.get(0).path("generationConfig").path("thinkingConfig");
+        assertEquals(3000, thinking.path("thinkingBudget").asInt());
+        assertTrue(thinking.path("includeThoughts").asBoolean());
+        assertFalse(thinking.has("thinkingLevel"));
     }
 
     @Test
