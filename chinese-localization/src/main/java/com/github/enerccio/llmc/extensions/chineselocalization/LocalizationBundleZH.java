@@ -367,6 +367,12 @@ public class LocalizationBundleZH extends LocalizationBundleBase {
         setValue(L.LABEL_STORAGE_MODE, "文件的使用方式");
         setValue(L.LABEL_STORAGE_USERS, "可以使用的用户");
         setValue(L.LABEL_EXTERNAL_FILE, "外部文件");
+        setValue(L.LABEL_REPLACE, "替换");
+        setValue(L.LABEL_REPLACE_MODEL, "替换模型");
+        setValue(L.LABEL_MODEL_TO_REPLACE, "要替换的模型");
+        setValue(L.LABEL_REPLACE_IT_WITH, "替换为");
+        setValue(L.LABEL_EXTENSIONS, "扩展");
+
         // --- ENUM ---
         setValue(L.ENUM_AI_TYPE_OPEN_AI_COMPATIBLE, "兼容 OpenAI");
         setValue(L.ENUM_PROTOCOL_TYPE_OPEN_CHAT_COMPLETION, "聊天补全");
@@ -470,6 +476,7 @@ public class LocalizationBundleZH extends LocalizationBundleBase {
         setValue(L.ERROR_STORAGE_OVERLAPS, "该文件夹与另一个存储位置的文件夹重叠。只有链接的存储位置可以重叠。");
         setValue(L.ERROR_STORAGE_OTHER_LOCATION, "该文件夹属于此安装或其他安装的另一个存储位置。请选择一个空文件夹。");
         setValue(L.ERROR_STORAGE_NOT_MOUNTED, "磁盘可能未挂载：文件夹中没有此存储位置的文件 %s。如果它已被删除，请用文本 %s 重新创建。");
+        setValue(L.ERROR_MODEL_IN_USE, "该模型正在使用中，现在无法替换：%s");
 
         // --- MSG ---
         setValue(L.MSG_VALIDATION_FAILED_CANT_SAVE, "无法保存表单。");
@@ -621,6 +628,10 @@ public class LocalizationBundleZH extends LocalizationBundleBase {
         setValue(L.MSG_FILE_EXISTS, "%s 已存在。请选择其他名称。");
         setValue(L.MSG_STORAGE_LOCATION_WORKS, "该文件夹可用。");
         setValue(L.MSG_DELETE_STORAGE_LOCATION, "要移除存储位置 %s 吗？资源正在使用其中 %s 个文件，它们将不可用。不会删除任何文件。");
+        setValue(L.MSG_MODEL_REPLACED, "已在 %d 处替换模型");
+        setValue(L.MSG_MODEL_NOT_USED, "所选范围内没有使用该模型，未做任何更改");
+        setValue(L.MSG_MODEL_ANSWERS_NOW, "正在回答请求");
+
         // --- HELP ---
         setValue(L.HELP_BACKUP_SCHEDULE, "分 时 日 月 星期 - 例如：\"0 3 * * *\" 每天 3:00，\"0 */6 * * *\" 每 6 小时，\"30 2 * * 1\" 每周一 2:30。也可使用 @daily、@weekly 和 @monthly。");
         setValue(L.HELP_BACKUP_KEEP, "较旧的定时备份会被删除，0 表示全部保留。手动备份永远不会被删除。");
@@ -675,6 +686,9 @@ public class LocalizationBundleZH extends LocalizationBundleBase {
         setValue(L.HELP_RUN_PAUSE, "让进行中的步骤完成，然后在下一步之前等待，直到你继续或暂停超时");
         setValue(L.HELP_STORAGE_LOCATIONS, "数据文件夹之外用于视频等大文件的文件夹，例如挂载的磁盘。只有你选择的用户可以使用存储位置。");
         setValue(L.HELP_STORAGE_MODE, "托管：上传的文件写入此处，资源文件清理会删除未使用的文件。链接：只读取此处已有的文件，绝不更改或删除。之后无法更改。");
+        setValue(L.HELP_REPLACE_MODEL, "在使用第一个模型的所有地方换上另一个模型。协议和最后修改日期保持不变。");
+        setValue(L.HELP_REPLACE_MODEL_EXTENSIONS, "扩展设置中选择的模型，以及扩展随你的作品保存的模型。只更改已加载的扩展。");
+
         // --- DESC ---
         setValue(L.DESC_TEMPLATE_INSTRUCTIONS, "本轮的指令。");
         setValue(L.DESC_MACRO_USER, "用户的名字（SillyTavern 的人设名）。");
